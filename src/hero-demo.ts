@@ -1,72 +1,92 @@
-import type { DisplayObject } from '@flighthq/sdk';
+import type { CollisionShape, DisplayObject, GlRenderState, Node3D, Physics2DWorld, RigidBody2D } from '@flighthq/sdk';
 import {
   addNodeChild,
+  addPhysics2DBody,
+  addPhysics2DCollider,
   addTextureAtlasRegion,
   appendShapeBeginFill,
   appendShapeCircle,
   appendShapeRoundRectangle,
   buildParticleCurve,
   connectSignal,
+  createAmbientLight,
+  createCamera3D,
   createCanvasElement,
   createCanvasRenderState,
+  createDirectionalLight,
   createDisplayObject,
-  createImageResource,
-  createParticleEmitter,
+  createGlCanvasElement,
+  createGlRenderState,
+  createMesh,
+  createNode3D,
+  createParticleEmitter2D,
   createParticleEmitterConfig,
   createParticleEmitterState,
+  createPerspectiveProjection,
+  createPhysics2DCollider,
+  createPhysics2DWorld,
   createQuadBatch,
+  createQuaternion,
   createRandomSource,
+  createScene3DLights,
   createShape,
-  createTextureAtlas,
+  createTextureAtlasFromCanvas,
+  createTorusKnotMeshGeometry,
   createTween,
   createTweenManager,
-  defaultCanvasParticleEmitterRenderer,
+  createVector3,
+  defaultCanvasParticleEmitter2DRenderer,
   defaultCanvasQuadBatchRenderer,
   defaultCanvasShapeCommands,
   defaultCanvasShapeRenderer,
   easeInOutQuadratic,
+  getCanvasRenderStateTextureResolvers,
   invalidateNodeAppearance,
   invalidateNodeLocalTransform,
-  ParticleEmitterKind,
-  prepareDisplayObjectRender,
-  prewarmParticleEmitter,
+  ParticleEmitter2DKind,
+  prepareScene2DRender,
+  prewarmParticleEmitter2D,
   QuadBatchKind,
+  registerCanvasBitmapTextureResolver,
+  registerCanvasImageTextureResolver,
   registerCanvasShapeCommands,
+  registerGlStandardPbrMaterial,
   registerRenderer,
   renderCanvasBackground,
-  renderCanvasDisplayObject,
-  renderCanvasSprite,
+  renderCanvasScene2D,
   resizeQuadBatch,
+  createRigidBody2D,
+  setCamera3DViewMatrix4FromLookAt,
+  setDirectionalLightDirection,
+  setQuaternionFromAxisAngle,
   ShapeKind,
-  updateParticleEmitter,
+  stepPhysics2D,
+  updateParticleEmitter2D,
   updateTweens,
+  VECTOR3_Y_AXIS,
+  createPlasticStandardPbrMaterial,
 } from '@flighthq/sdk';
+import { createGlRenderTarget } from '@flighthq/render-gl';
+import { presentGlScene3D } from '@flighthq/scene3d-gl/contract';
 
 const WIDTH = 300;
 const HEIGHT = 190;
 
 interface Viewport {
-  // Renderable root — a display object tree, or a sprite-graph node (quad batch / emitter) when
-  // `sprite` is set.
-  root: DisplayObject;
-  sprite?: boolean;
-  // Short label shown in the stage corner (live count / emitter status).
+  root: DisplayObject | null;
   statusLabel?: string;
-  // Per-frame mutation only — the loop below renders. `deltaMs` is the time since the last frame.
   animate?: (timeMs: number, deltaMs: number) => void;
+  canvas?: HTMLCanvasElement;
+  render?: () => void;
+  dispose?: () => void;
 }
 
 interface Example {
   id: string;
-  // Highlighted HTML of the snippet shown on the page — the same calls build() makes, so the code a
-  // reader sees is the code that produced the pixels beside it.
   code: string;
   build: (pixelRatio: number) => Viewport;
 }
 
-// Mount the tabbed "live code" panel: one Canvas render state (no extra Gl context), and tabs that
-// swap both the rendered scene and the snippet shown beside it. Each tab is a small, honest dogfood of
-// a different corner of the API — shapes, tweens, the scene graph, quad batching, and particles.
 export function startHeroDemo(): void {
   const stage = document.getElementById('demo-stage');
   const source = document.getElementById('demo-source');
@@ -79,21 +99,44 @@ export function startHeroDemo(): void {
   stage.appendChild(canvas);
 
   const state = createCanvasRenderState(canvas, {
-    backgroundColor: 0x00000000, // transparent — the card behind shows through
+    backgroundColor: 0x00000000,
     sceneGraphSyncPolicy: 'requiresInvalidation',
   });
   registerRenderer(state, ShapeKind, defaultCanvasShapeRenderer);
-  registerCanvasShapeCommands(defaultCanvasShapeCommands);
+  registerCanvasShapeCommands(state, defaultCanvasShapeCommands);
   registerRenderer(state, QuadBatchKind, defaultCanvasQuadBatchRenderer);
-  registerRenderer(state, ParticleEmitterKind, defaultCanvasParticleEmitterRenderer);
+  registerRenderer(state, ParticleEmitter2DKind, defaultCanvasParticleEmitter2DRenderer);
+  const resolvers = getCanvasRenderStateTextureResolvers(state);
+  registerCanvasBitmapTextureResolver(resolvers);
+  registerCanvasImageTextureResolver(resolvers);
 
   const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.demo-tab'));
   let scene: Viewport = EXAMPLES[0].build(pixelRatio);
   sourceEl.innerHTML = EXAMPLES[0].code;
+  let customCanvas: HTMLCanvasElement | null = null;
 
   function select(example: Example): void {
+    scene.dispose?.();
+
     scene = example.build(pixelRatio);
     sourceEl.innerHTML = example.code;
+
+    if (scene.canvas) {
+      canvas.style.display = 'none';
+      if (customCanvas && customCanvas !== scene.canvas && stage!.contains(customCanvas)) {
+        stage!.removeChild(customCanvas);
+      }
+      customCanvas = scene.canvas;
+      if (!stage!.contains(customCanvas)) stage!.appendChild(customCanvas);
+      customCanvas.style.display = '';
+    } else {
+      canvas.style.display = '';
+      if (customCanvas && stage!.contains(customCanvas)) {
+        stage!.removeChild(customCanvas);
+      }
+      customCanvas = null;
+    }
+
     for (const tab of tabs) tab.classList.toggle('is-active', tab.dataset.demo === example.id);
   }
   for (const tab of tabs) {
@@ -116,10 +159,14 @@ export function startHeroDemo(): void {
     }
 
     scene.animate?.(timeMs, deltaMs);
-    if (prepareDisplayObjectRender(state, scene.root)) {
-      renderCanvasBackground(state);
-      if (scene.sprite === true) renderCanvasSprite(state, scene.root);
-      else renderCanvasDisplayObject(state, scene.root);
+
+    if (scene.render) {
+      scene.render();
+    } else if (scene.root) {
+      if (prepareScene2DRender(state, scene.root)) {
+        renderCanvasBackground(state);
+        renderCanvasScene2D(state, scene.root);
+      }
     }
 
     if (statEl !== null) {
@@ -143,7 +190,6 @@ function createRoot(pixelRatio: number): DisplayObject {
   return root;
 }
 
-// A tiny two-facet paper plane, drawn procedurally so the batch / particle tabs ship no image asset.
 function drawPlaneSprite(ctx: CanvasRenderingContext2D, size: number): void {
   const m = 0.1 * size;
   const sc = (size - 2 * m) / 20;
@@ -166,16 +212,173 @@ function drawPlaneSprite(ctx: CanvasRenderingContext2D, size: number): void {
   ctx.fill();
 }
 
-function planeAtlas(size: number): ReturnType<typeof createTextureAtlas> {
+function planeAtlas(size: number): ReturnType<typeof createTextureAtlasFromCanvas> {
   const tex = document.createElement('canvas');
   tex.width = size;
   tex.height = size;
   const ctx = tex.getContext('2d');
   if (ctx !== null) drawPlaneSprite(ctx, size);
-  const atlas = createTextureAtlas({ image: createImageResource(tex) });
+  const atlas = createTextureAtlasFromCanvas(tex);
   addTextureAtlasRegion(atlas, 0, 0, size, size);
   return atlas;
 }
+
+// ── 3D demo ──────────────────────────────────────────────────────────────────
+
+function build3D(pixelRatio: number): Viewport {
+  const glCanvas = createGlCanvasElement(WIDTH, HEIGHT, pixelRatio);
+
+  const glState = createGlRenderState(glCanvas, {
+    backgroundColor: 0x00000000,
+    antialias: true,
+    pixelRatio,
+    contextAttributes: { alpha: true },
+  });
+  registerGlStandardPbrMaterial(glState);
+
+  const pw = WIDTH * pixelRatio;
+  const ph = HEIGHT * pixelRatio;
+  const renderTarget = createGlRenderTarget(glState, {
+    width: pw,
+    height: ph,
+    format: 'rgba16f',
+    depth: 'depth-stencil',
+    colorSpace: 'linear',
+  });
+
+  const geometry = createTorusKnotMeshGeometry(1, 0.35, 128, 32);
+  const material = createPlasticStandardPbrMaterial({ baseColor: 0x3d7fffff, doubleSided: true });
+  const mesh = createMesh(geometry, [material]);
+
+  const root = createNode3D();
+  addNodeChild(root, mesh);
+
+  const camera = createCamera3D({
+    projection: createPerspectiveProjection({ fovY: 45 }),
+    near: 0.1,
+    far: 100,
+  });
+  const eye = createVector3(0, 1.2, 4);
+  const target = createVector3(0, 0, 0);
+  const up = createVector3(0, 1, 0);
+  setCamera3DViewMatrix4FromLookAt(camera, eye, target, up);
+
+  const ambient = createAmbientLight({ intensity: 0.4 });
+  const directional = createDirectionalLight({ intensity: 1.8 });
+  setDirectionalLightDirection(directional, -0.4, -0.7, -1);
+  const lights = createScene3DLights({ ambient, directional });
+
+  const q = createQuaternion();
+  let angle = 0;
+
+  return {
+    root: null,
+    statusLabel: 'PBR torus knot',
+    canvas: glCanvas,
+    animate(_timeMs, deltaMs) {
+      angle += deltaMs * 0.0008;
+      setQuaternionFromAxisAngle(q, VECTOR3_Y_AXIS, angle);
+      mesh.rotation.x = q.x;
+      mesh.rotation.y = q.y;
+      mesh.rotation.z = q.z;
+      mesh.rotation.w = q.w;
+      invalidateNodeLocalTransform(mesh);
+    },
+    render() {
+      presentGlScene3D(glState, renderTarget, root, camera, lights);
+    },
+    dispose() {
+      // GL state will be garbage collected with the canvas
+    },
+  };
+}
+
+// ── Physics demo ─────────────────────────────────────────────────────────────
+
+function buildPhysics(pixelRatio: number): Viewport {
+  const root = createRoot(pixelRatio);
+  const world = createPhysics2DWorld(0, 280);
+
+  const phMaterial = { density: 1, friction: 0.4, restitution: 0.35 };
+  const bodies: RigidBody2D[] = [];
+  const shapes: DisplayObject[] = [];
+
+  // Static ground
+  const ground = createRigidBody2D('static', 150, 178);
+  addPhysics2DBody(world, ground);
+  const groundShape: CollisionShape = { kind: 'aabb', minX: -140, minY: -4, maxX: 140, maxY: 4 };
+  addPhysics2DCollider(world, ground, createPhysics2DCollider(groundShape, phMaterial));
+  const groundVis = createShape();
+  appendShapeBeginFill(groundVis, 0x252525);
+  appendShapeRoundRectangle(groundVis, 10, 174, 280, 8, 3, 3);
+  addNodeChild(root, groundVis);
+
+  // Left wall
+  const wallL = createRigidBody2D('static', 6, 95);
+  addPhysics2DBody(world, wallL);
+  addPhysics2DCollider(world, wallL, createPhysics2DCollider({ kind: 'aabb', minX: -6, minY: -95, maxX: 6, maxY: 95 }, phMaterial));
+
+  // Right wall
+  const wallR = createRigidBody2D('static', 294, 95);
+  addPhysics2DBody(world, wallR);
+  addPhysics2DCollider(world, wallR, createPhysics2DCollider({ kind: 'aabb', minX: -6, minY: -95, maxX: 6, maxY: 95 }, phMaterial));
+
+  // Dynamic bodies — mix of circles and boxes
+  const rng = createRandomSource(0x42a);
+  const count = 18;
+  for (let i = 0; i < count; i++) {
+    const x = 40 + (i % 6) * 38 + (rng() - 0.5) * 16;
+    const y = -10 - Math.floor(i / 6) * 30 + (rng() - 0.5) * 10;
+    const isCircle = i % 3 !== 0;
+
+    const body = createRigidBody2D('dynamic', x, y);
+    addPhysics2DBody(world, body);
+    bodies.push(body);
+
+    const shape = createShape();
+    if (isCircle) {
+      const r = 6 + rng() * 5;
+      const collider: CollisionShape = { kind: 'circle', x: 0, y: 0, radius: r };
+      addPhysics2DCollider(world, body, createPhysics2DCollider(collider, phMaterial));
+      appendShapeBeginFill(shape, 0x7ab8ff);
+      appendShapeCircle(shape, 0, 0, r);
+    } else {
+      const hw = 6 + rng() * 5;
+      const hh = 6 + rng() * 5;
+      const collider: CollisionShape = { kind: 'aabb', minX: -hw, minY: -hh, maxX: hw, maxY: hh };
+      addPhysics2DCollider(world, body, createPhysics2DCollider(collider, phMaterial));
+      appendShapeBeginFill(shape, 0x3d7fff);
+      appendShapeRoundRectangle(shape, -hw, -hh, hw * 2, hh * 2, 3, 3);
+    }
+
+    shape.x = x;
+    shape.y = y;
+    addNodeChild(root, shape);
+    shapes.push(shape);
+  }
+
+  // Pre-step a few frames so bodies start falling visibly
+  for (let i = 0; i < 30; i++) stepPhysics2D(world, 1 / 60);
+
+  return {
+    root,
+    statusLabel: `${count} rigid bodies`,
+    animate(_timeMs, deltaMs) {
+      const dt = Math.min(deltaMs / 1000, 1 / 30);
+      stepPhysics2D(world, dt);
+      for (let i = 0; i < count; i++) {
+        const b = bodies[i];
+        const s = shapes[i];
+        s.x = b.x;
+        s.y = b.y;
+        s.rotation = b.angle * (180 / Math.PI);
+        invalidateNodeLocalTransform(s);
+      }
+    },
+  };
+}
+
+// ── Examples ─────────────────────────────────────────────────────────────────
 
 const EXAMPLES: Example[] = [
   {
@@ -194,9 +397,9 @@ const EXAMPLES: Example[] = [
 <span class="fn">addNodeChild</span>(root, dot);
 
 <span class="cm">// One render pass, called by name.</span>
-<span class="fn">prepareDisplayObjectRender</span>(state, root);
+<span class="fn">prepareScene2DRender</span>(state, root);
 <span class="fn">renderCanvasBackground</span>(state);
-<span class="fn">renderCanvasDisplayObject</span>(state, root);`,
+<span class="fn">renderCanvasScene2D</span>(state, root);`,
     build(pixelRatio) {
       const root = createRoot(pixelRatio);
       const box = createShape();
@@ -226,9 +429,9 @@ box.y = 95;
 
 <span class="k">function</span> frame(time, delta) {
   <span class="fn">updateTweens</span>(manager, delta);   <span class="cm">// you advance time; you render</span>
-  <span class="fn">prepareDisplayObjectRender</span>(state, root);
+  <span class="fn">prepareScene2DRender</span>(state, root);
   <span class="fn">renderCanvasBackground</span>(state);
-  <span class="fn">renderCanvasDisplayObject</span>(state, root);
+  <span class="fn">renderCanvasScene2D</span>(state, root);
   <span class="fn">requestAnimationFrame</span>(frame);
 }`,
     build(pixelRatio) {
@@ -277,9 +480,9 @@ group.y = 95;
 <span class="k">function</span> frame(time) {
   group.rotation = time * 0.03;       <span class="cm">// degrees — the group turns, children follow</span>
   <span class="fn">invalidateNodeLocalTransform</span>(group);
-  <span class="fn">prepareDisplayObjectRender</span>(state, root);
+  <span class="fn">prepareScene2DRender</span>(state, root);
   <span class="fn">renderCanvasBackground</span>(state);
-  <span class="fn">renderCanvasDisplayObject</span>(state, root);
+  <span class="fn">renderCanvasScene2D</span>(state, root);
   <span class="fn">requestAnimationFrame</span>(frame);
 }`,
     build(pixelRatio) {
@@ -306,6 +509,58 @@ group.y = 95;
     },
   },
   {
+    id: '3d',
+    code: `<span class="cm">// PBR mesh — one API for WebGL and WebGPU.</span>
+<span class="k">const</span> geometry = <span class="fn">createTorusKnotMeshGeometry</span>();
+<span class="k">const</span> material = <span class="fn">createPlasticStandardPbrMaterial</span>();
+<span class="k">const</span> mesh = <span class="fn">createMesh</span>(geometry, [material]);
+
+<span class="k">const</span> camera = <span class="fn">createCamera3D</span>({
+  projection: <span class="fn">createPerspectiveProjection</span>({ fov: 45 })
+});
+<span class="fn">setCamera3DViewMatrix4FromLookAt</span>(camera, eye, target, up);
+
+<span class="k">const</span> lights = <span class="fn">createScene3DLights</span>({
+  ambient: <span class="fn">createAmbientLight</span>({ intensity: <span class="n">0.4</span> }),
+  directional: <span class="fn">createDirectionalLight</span>({ intensity: <span class="n">3.5</span> }),
+});
+
+<span class="k">function</span> frame(time) {
+  <span class="fn">setQuaternionFromAxisAngle</span>(q, VECTOR3_Y_AXIS, angle);
+  mesh.rotation = q;              <span class="cm">// quaternion — no Euler guesswork</span>
+  <span class="fn">presentGlScene3D</span>(state, target, root, camera, lights);
+  <span class="fn">requestAnimationFrame</span>(frame);
+}`,
+    build: build3D,
+  },
+  {
+    id: 'physics',
+    code: `<span class="cm">// A 2D rigid-body world — step, collide, read positions.</span>
+<span class="k">const</span> world = <span class="fn">createPhysics2DWorld</span>(<span class="n">0</span>, <span class="n">280</span>);
+
+<span class="k">const</span> ground = <span class="fn">createRigidBody2D</span>(<span class="s">'static'</span>, <span class="n">150</span>, <span class="n">178</span>);
+<span class="fn">addPhysics2DBody</span>(world, ground);
+<span class="fn">addPhysics2DCollider</span>(world, ground,
+  <span class="fn">createPhysics2DCollider</span>({ kind: <span class="s">'aabb'</span>, <span class="n">...</span> }, mat));
+
+<span class="k">for</span> (<span class="k">let</span> i = 0; i &lt; <span class="n">18</span>; i++) {
+  <span class="k">const</span> body = <span class="fn">createRigidBody2D</span>(<span class="s">'dynamic'</span>, x, y);
+  <span class="fn">addPhysics2DBody</span>(world, body);
+  <span class="fn">addPhysics2DCollider</span>(world, body,
+    <span class="fn">createPhysics2DCollider</span>(shape, mat));
+}
+
+<span class="k">function</span> frame(time, delta) {
+  <span class="fn">stepPhysics2D</span>(world, delta);
+  <span class="k">for</span> (<span class="k">let</span> i = 0; i &lt; count; i++) {
+    shapes[i].x = bodies[i].x;
+    shapes[i].y = bodies[i].y;
+    <span class="fn">invalidateNodeLocalTransform</span>(shapes[i]);
+  }
+}`,
+    build: buildPhysics,
+  },
+  {
     id: 'batch',
     code: `<span class="cm">// One node holds hundreds of sprites in a single batch.</span>
 <span class="k">const</span> batch = <span class="fn">createQuadBatch</span>();
@@ -319,9 +574,9 @@ batch.data.atlas = atlas;             <span class="cm">// shared texture</span>
     xy[i * 2 + 1] = py[i];
   }
   <span class="fn">invalidateNodeAppearance</span>(batch);
-  <span class="fn">prepareDisplayObjectRender</span>(state, batch);
+  <span class="fn">prepareScene2DRender</span>(state, batch);
   <span class="fn">renderCanvasBackground</span>(state);
-  <span class="fn">renderCanvasSprite</span>(state, batch);   <span class="cm">// one batched draw</span>
+  <span class="fn">renderCanvasScene2D</span>(state, batch);   <span class="cm">// one batched draw</span>
   <span class="fn">requestAnimationFrame</span>(frame);
 }`,
     build(pixelRatio) {
@@ -350,7 +605,6 @@ batch.data.atlas = atlas;             <span class="cm">// shared texture</span>
 
       return {
         root: batch,
-        sprite: true,
         statusLabel: `${COUNT} planes`,
         animate() {
           const xy = batch.data.transforms;
@@ -374,7 +628,7 @@ batch.data.atlas = atlas;             <span class="cm">// shared texture</span>
   {
     id: 'particles',
     code: `<span class="cm">// An emitter spawns, ages, and recycles particles for you.</span>
-<span class="k">const</span> emitter = <span class="fn">createParticleEmitter</span>();
+<span class="k">const</span> emitter = <span class="fn">createParticleEmitter2D</span>();
 emitter.data.atlas = atlas;
 
 <span class="k">const</span> config = <span class="fn">createParticleEmitterConfig</span>({
@@ -386,16 +640,16 @@ emitter.data.atlas = atlas;
 });
 
 <span class="k">function</span> frame(time, delta) {
-  <span class="fn">updateParticleEmitter</span>(emitter, sim, config, delta);
+  <span class="fn">updateParticleEmitter2D</span>(emitter, sim, config, delta);
   <span class="fn">invalidateNodeAppearance</span>(emitter);
-  <span class="fn">prepareDisplayObjectRender</span>(state, emitter);
+  <span class="fn">prepareScene2DRender</span>(state, emitter);
   <span class="fn">renderCanvasBackground</span>(state);
-  <span class="fn">renderCanvasSprite</span>(state, emitter);
+  <span class="fn">renderCanvasScene2D</span>(state, emitter);
   <span class="fn">requestAnimationFrame</span>(frame);
 }`,
     build(pixelRatio) {
       const atlas = planeAtlas(20);
-      const emitter = createParticleEmitter();
+      const emitter = createParticleEmitter2D();
       emitter.data.atlas = atlas;
       emitter.x = (WIDTH / 2) * pixelRatio;
       emitter.y = HEIGHT * pixelRatio;
@@ -420,16 +674,14 @@ emitter.data.atlas = atlas;
       });
 
       const sim = createParticleEmitterState(createRandomSource(0x71a));
-      const worldTransform = { a: 1, b: 0, c: 0, d: 1, tx: emitter.x, ty: emitter.y };
-      prewarmParticleEmitter(emitter, sim, config, config.lifetimeMax, 1 / 60, undefined, worldTransform);
+      prewarmParticleEmitter2D(emitter, sim, config, config.lifetimeMax, 1 / 60);
       invalidateNodeAppearance(emitter);
 
       return {
         root: emitter,
-        sprite: true,
         statusLabel: 'particle emitter',
         animate(_timeMs, deltaMs) {
-          updateParticleEmitter(emitter, sim, config, deltaMs / 1000, undefined, worldTransform);
+          updateParticleEmitter2D(emitter, sim, config, deltaMs / 1000);
           invalidateNodeAppearance(emitter);
         },
       };

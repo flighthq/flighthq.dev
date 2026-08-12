@@ -4,24 +4,23 @@ import {
   buildParticleCurve,
   createGlCanvasElement,
   createGlRenderState,
-  createImageResource,
-  createParticleEmitter,
+  createParticleEmitter2D,
   createParticleEmitterConfig,
   createParticleEmitterState,
   createRandomSource,
-  createTextureAtlas,
-  defaultGlParticleEmitterRenderer,
+  createTextureAtlasFromCanvas,
+  defaultGlParticleEmitter2DRenderer,
   enableGlBlendModeSupport,
   invalidateNodeAppearance,
   invalidateNodeLocalTransform,
-  ParticleEmitterKind,
-  prepareDisplayObjectRender,
-  prewarmParticleEmitter,
-  registerDefaultGlMaterial,
+  ParticleEmitter2DKind,
+  prepareScene2DRender,
+  prewarmParticleEmitter2D,
+  registerGlStandardMaterial,
   registerRenderer,
   renderGlBackground,
-  renderGlSprite,
-  updateParticleEmitter,
+  renderGlScene2D,
+  updateParticleEmitter2D,
 } from '@flighthq/sdk';
 
 // The landing background: a calm field of blue glow motes drifting behind the content, rendered with
@@ -66,8 +65,8 @@ export function startParticleBackground(): void {
     backgroundColor: BACKGROUND,
     sceneGraphSyncPolicy: 'requiresInvalidation',
   });
-  registerRenderer(state, ParticleEmitterKind, defaultGlParticleEmitterRenderer);
-  registerDefaultGlMaterial(state);
+  registerRenderer(state, ParticleEmitter2DKind, defaultGlParticleEmitter2DRenderer);
+  registerGlStandardMaterial(state);
   // Opt into per-node blend modes so the emitter's additive (glow) blend takes effect.
   enableGlBlendModeSupport(state);
 
@@ -90,13 +89,13 @@ export function startParticleBackground(): void {
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, CELL, CELL);
 
-  const atlas = createTextureAtlas({ image: createImageResource(moteCanvas) });
+  const atlas = createTextureAtlasFromCanvas(moteCanvas);
   addTextureAtlasRegion(atlas, 0, 0, CELL, CELL);
 
   // World-space particles are rendered directly in physical pixels and ignore the emitter node's
   // transform, so magnitudes below are authored in physical px (× scale). The emitter sits at the
   // viewport centre; a rect the size of the buffer spreads spawns across the whole screen.
-  const emitter = createParticleEmitter();
+  const emitter = createParticleEmitter2D();
   emitter.data.atlas = atlas;
   emitter.blendMode = BlendMode.Add;
   emitter.scaleX = 1;
@@ -162,12 +161,9 @@ export function startParticleBackground(): void {
 
   const simState = createParticleEmitterState(createRandomSource(PARTICLE_SEED));
 
-  // Emitter world matrix: translation only (magnitudes are already physical px).
-  const worldTransform = { a: 1, b: 0, c: 0, d: 1, tx: emitter.x, ty: emitter.y };
-
   // Prewarm a full life's worth so the field is already populated on the first frame instead of
   // filling in from empty. With the seeded source above, the prewarmed field is identical every load.
-  prewarmParticleEmitter(emitter, simState, config, config.lifetimeMax, 1 / 60, undefined, worldTransform);
+  prewarmParticleEmitter2D(emitter, simState, config, config.lifetimeMax, 1 / 60);
   invalidateNodeAppearance(emitter);
 
   // Under visual-regression capture the harness sets window.__flightCapture before any page script
@@ -185,13 +181,13 @@ export function startParticleBackground(): void {
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
 
-      updateParticleEmitter(emitter, simState, config, dt, undefined, worldTransform);
+      updateParticleEmitter2D(emitter, simState, config, dt);
       invalidateNodeAppearance(emitter);
     }
 
-    if (prepareDisplayObjectRender(state, emitter)) {
+    if (prepareScene2DRender(state, emitter)) {
       renderGlBackground(state);
-      renderGlSprite(state, emitter);
+      renderGlScene2D(state, emitter);
     }
     requestAnimationFrame(frame);
   }

@@ -4,6 +4,8 @@ import { fillSizeFigures } from './size-figures';
 
 const base = import.meta.env.BASE_URL;
 for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-tool]')) {
+  const raw = link.getAttribute('href') ?? '';
+  if (raw.startsWith('http')) continue;
   link.href = `${base}${link.dataset.tool}/`;
 }
 
