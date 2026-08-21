@@ -448,6 +448,16 @@
 
       .showcase .tool-name { font-size: 19px; }
       .showcase .tool-desc { font-size: 13px; }
+      .provenance {
+        margin-top: 12px;
+        padding: 13px 16px;
+        border-left: 2px solid #3d7fff;
+        color: #7f8998;
+        font-size: 11.5px;
+        line-height: 1.55;
+      }
+      .provenance strong { color: #aebdd1; }
+      .provenance a { color: #7ab8ff; text-decoration: none; }
 
       .final-cta { padding: 26px 24px; text-align: center; }
       .final-cta h2 { color: #d8e6fa; font-size: 18px; }
@@ -730,6 +740,7 @@
         </div>
         <p class="tool-desc">See Flight recreations of OpenFL, Starling, and AwayJS applications—including games and complete 3D scenes—running across Flight’s renderers.</p>
       </a>
+      <p class="provenance"><strong>Original implementation, explicit provenance.</strong> Flight is MIT-licensed original work developed by Joshua Granick in collaboration with coding agents. The Ports gallery recreates applications against Flight APIs; it does not embed the original frameworks. Agent work is governed by repository rules that prohibit incorporating third-party implementations. <a href="https://github.com/flighthq/flight/blob/main/AGENTS.md#license-provenance">Read the provenance policy →</a></p>
     </section>
 
     <section aria-labelledby="agents-title">
@@ -842,7 +853,7 @@
           <span class="stat-label">languages from one TypeScript source</span>
         </div>
       </div>
-      <p class="trust-note">Backed by mutation analysis and machine-enforced gates. <a href="https://github.com/flighthq/flight">Inspect the source and CI on GitHub.</a></p>
+      <p class="trust-note">Backed by mutation analysis and machine-enforced gates. <a href="https://github.com/flighthq/flight/actions">Inspect the CI runs on GitHub.</a></p>
     </section>
 
     <section aria-labelledby="languages-title">
@@ -952,7 +963,7 @@
 
     <footer>
       <code class="install">npm i @flighthq/sdk</code>
-      <p><a href="https://www.npmjs.com/package/@flighthq/sdk">npm</a> · <a href="https://github.com/flighthq/flight">source</a> · <a href="https://github.com/flighthq/flight/releases">releases</a> · <a href="https://github.com/flighthq/flight/blob/main/LICENSE">MIT license</a> · <a href="https://github.com/flighthq/flight/blob/main/CONTRIBUTING.md">contribute</a></p>
+      <p><a href="https://www.npmjs.com/package/@flighthq/sdk">npm</a> · <a href="https://github.com/flighthq/flight">source</a> · <a href="https://github.com/flighthq/flight#readme">getting started</a> · <a href="https://github.com/flighthq/flight/releases">releases</a> · <a href="https://github.com/flighthq/flight/blob/main/LICENSE.md">MIT license</a> · <a href="https://github.com/flighthq/flight/blob/main/AGENTS.md">development rules</a></p>
     </footer>
 
     <script type="module" src="/src/main.ts"></script>
