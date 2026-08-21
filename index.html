@@ -9,12 +9,15 @@
     <meta property="og:title" content="Flight" />
     <meta property="og:description" content="A modular TypeScript SDK built for and by coordinated AI coding agents." />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://flighthq.ai" />
-    <meta property="og:image" content="https://flighthq.ai/social-card.svg" />
-    <meta name="twitter:card" content="summary_large_image" />
+    <meta property="og:url" content="https://flighthq.ai/" />
+    <!-- No og:image / twitter:image while the only card artwork is public/social-card.svg. X, Facebook,
+         LinkedIn and Slack all reject SVG for these, and `summary_large_image` without a usable image
+         renders NO card at all — strictly worse than the plain `summary` card below. Restoring the big
+         card needs a rasterized 1200×630 PNG (the SVG is the source for it); point both tags at the PNG
+         and switch the card type back at the same time. -->
+    <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="Flight" />
     <meta name="twitter:description" content="A modular TypeScript SDK built for and by coordinated AI coding agents." />
-    <meta name="twitter:image" content="https://flighthq.ai/social-card.svg" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Flight","description":"A modular TypeScript SDK built for and by coordinated AI coding agents.","codeRepository":"https://github.com/flighthq/flight","programmingLanguage":["TypeScript","Rust","Haxe"],"license":"https://opensource.org/licenses/MIT"}</script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <style>
@@ -54,13 +57,26 @@
       }
 
       header,
-      main,
       section,
       footer {
         position: relative;
         z-index: 2;
         width: 100%;
         max-width: 640px;
+      }
+
+      /* <main> wraps every content section, so it must not impose the 640px reading width above —
+         .wide sections opt up to 760px and would be clamped by it. Instead it repeats the body's own
+         column layout, which keeps the 48px rhythm between sections that body's flex gap used to
+         provide when they were its direct children. */
+      main {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 48px;
+        width: 100%;
       }
 
       /* The live-demo section runs a little wider so the full code lines fit without a scrollbar. */
@@ -176,20 +192,41 @@
       .story-links a { color: #7ab8ff; text-decoration: none; }
       .trust-note { margin-top: 13px; text-align: center; color: #657080; font-size: 11px; }
       .trust-note a { color: #7d91ae; }
-      .cap[aria-disabled="true"] { opacity: .62; border-style: dashed; cursor: default; }
+      /* Capabilities that ship but have no example page yet. Marked with a data attribute, not
+         aria-disabled: these are plain <span>s with no widget role, and aria-disabled on a roleless
+         element is not something assistive tech acts on. The dashed border carries the meaning
+         visually; the caption in .cap-heading carries it in text. */
+      .cap[data-no-example] { opacity: .62; border-style: dashed; cursor: default; }
 
+      /* The live demo is lazy-loaded (see src/main.ts). If its chunk never arrives, say so rather than
+         leaving an empty panel that reads as a rendering bug. */
+      .demo-unavailable .demo-stage::after {
+        content: 'Live demo unavailable — the example code is shown alongside.';
+        margin: auto;
+        padding: 0 24px;
+        color: #79828f;
+        font-size: 11.5px;
+        text-align: center;
+      }
+
+      /* Narrow-screen overrides for the rules ABOVE this point only. A media query carries no extra
+         specificity, so one placed above the rule it targets simply loses the cascade — .size-row and
+         .demo-code pre were overridden here and then re-declared later at full width, and the mobile
+         layout never applied. Each breakpoint override now sits after the base rule it overrides. */
       @media (max-width: 560px) {
         body { padding: 42px 16px 36px; gap: 38px; }
         h1 { font-size: 34px; }
-        .demo-tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 5px; }
-        .demo-code pre { min-height: 250px; }
         .pipeline { grid-template-columns: 1fr; }
         .pipeline-step:not(:last-child)::after { content: '↓'; top: auto; right: 50%; bottom: -12px; }
-        .size-row { grid-template-columns: 112px 1fr 50px; gap: 8px; }
       }
 
       @media (prefers-reduced-motion: reduce) {
-        *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+        *, *::before, *::after {
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+        }
       }
 
       .renderer {
@@ -279,14 +316,18 @@
         color: #d6b07a;
       }
 
+      /* Wrapping flex rather than a fixed 4-column grid: there are seven tabs, and a `repeat(4, 1fr)`
+         grid lays them out 4 + 3 with a visible hole in the fourth cell of the second row. With a 25%
+         basis four still fit per row, but the three that wrap stretch to fill the width instead. */
       .demo-tabs {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        display: flex;
+        flex-wrap: wrap;
         gap: 4px;
         margin-bottom: 14px;
       }
 
       .demo-tab {
+        flex: 1 1 calc(25% - 9px);
         padding: 4px 9px;
         border: 1px solid transparent;
         border-radius: 7px;
@@ -364,10 +405,14 @@
           grid-template-columns: 1fr;
         }
         .demo-tabs {
-          display: flex;
           flex-wrap: nowrap;
           overflow-x: auto;
           padding-bottom: 5px;
+        }
+        /* Horizontal scroller on a phone: tabs keep their natural width instead of being squeezed
+           toward the 25% basis they use when they wrap. */
+        .demo-tab {
+          flex: 0 0 auto;
         }
         .demo-code pre {
           min-height: 250px;
@@ -535,6 +580,14 @@
         margin-top: 10px;
       }
 
+      /* Tighten the label and figure columns so the bar keeps usable width on a phone. */
+      @media (max-width: 560px) {
+        .size-row {
+          grid-template-columns: 112px 1fr 50px;
+          gap: 8px;
+        }
+      }
+
       .size-row .label {
         color: #aab3c0;
         font-size: 12px;
@@ -686,7 +739,10 @@
         Flight
       </h1>
       <p class="tagline">A TypeScript SDK built for—and by—AI coding agents</p>
-      <p class="subtag">__FLIGHT_PACKAGE_COUNT__ packages · tree-shakable · side-effect free</p>
+      <!-- Both figures are substituted at build time from the @flighthq/sdk actually installed here
+           (see the flight-site-metrics plugin in vite.config.ts), so the count and the version it
+           describes can never disagree with each other or drift out of date. -->
+      <p class="subtag">__FLIGHT_PACKAGE_COUNT__ packages in __FLIGHT_SDK_VERSION__ · tree-shakable · side-effect free</p>
       <div class="renderers">
         <span class="renderer">2D</span>
         <span class="renderer">3D</span>
@@ -701,6 +757,10 @@
       </nav>
     </header>
 
+    <!-- Everything between the masthead and the footer is the page's main content. It was previously
+         only the closing call-to-action, which meant "skip to main content" and landmark navigation
+         both landed on three lines of buttons with the whole page above them. -->
+    <main>
     <section id="quick-start" aria-labelledby="quick-start-title">
       <h2 class="eyebrow" id="quick-start-title">Start with one package—or the complete SDK</h2>
       <div class="panel quickstart">
@@ -715,17 +775,21 @@
       <div class="panel demo-grid">
         <div class="demo-code">
           <div class="demo-tabs" role="tablist" aria-label="Live examples">
-            <button class="demo-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="demo-stage" data-demo="shapes">Shapes</button>
-            <button class="demo-tab" type="button" role="tab" aria-selected="false" aria-controls="demo-stage" tabindex="-1" data-demo="tween">Tweens</button>
-            <button class="demo-tab" type="button" role="tab" aria-selected="false" aria-controls="demo-stage" tabindex="-1" data-demo="group">Scene</button>
-            <button class="demo-tab" type="button" role="tab" aria-selected="false" aria-controls="demo-stage" tabindex="-1" data-demo="3d">3D</button>
-            <button class="demo-tab" type="button" role="tab" aria-selected="false" aria-controls="demo-stage" tabindex="-1" data-demo="physics">Physics</button>
-            <button class="demo-tab" type="button" role="tab" aria-selected="false" aria-controls="demo-stage" tabindex="-1" data-demo="batch">Batching</button>
-            <button class="demo-tab" type="button" role="tab" aria-selected="false" aria-controls="demo-stage" tabindex="-1" data-demo="particles">Particles</button>
+            <button class="demo-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="demo-source demo-stage" data-demo="shapes">Shapes</button>
+            <button class="demo-tab" type="button" role="tab" aria-selected="false" aria-controls="demo-source demo-stage" tabindex="-1" data-demo="tween">Tweens</button>
+            <button class="demo-tab" type="button" role="tab" aria-selected="false" aria-controls="demo-source demo-stage" tabindex="-1" data-demo="group">Scene</button>
+            <button class="demo-tab" type="button" role="tab" aria-selected="false" aria-controls="demo-source demo-stage" tabindex="-1" data-demo="3d">3D</button>
+            <button class="demo-tab" type="button" role="tab" aria-selected="false" aria-controls="demo-source demo-stage" tabindex="-1" data-demo="physics">Physics</button>
+            <button class="demo-tab" type="button" role="tab" aria-selected="false" aria-controls="demo-source demo-stage" tabindex="-1" data-demo="batch">Batching</button>
+            <button class="demo-tab" type="button" role="tab" aria-selected="false" aria-controls="demo-source demo-stage" tabindex="-1" data-demo="particles">Particles</button>
           </div>
-          <pre id="demo-source"></pre>
+          <!-- The tabpanel is the CODE, not the canvas: selecting a tab swaps both, but the canvas is
+               opaque to assistive tech while the snippet is the content a screen-reader user can
+               actually read. tabindex="0" so it is reachable and scrollable by keyboard; the tabs'
+               aria-controls names both regions, since both are what the tab switches. -->
+          <pre id="demo-source" role="tabpanel" tabindex="0" aria-label="Example source"></pre>
         </div>
-        <div class="demo-stage" id="demo-stage" role="tabpanel" aria-label="Rendered output">
+        <div class="demo-stage" id="demo-stage" role="region" aria-label="Rendered output">
           <span class="demo-stat" id="demo-stat"></span>
         </div>
       </div>
@@ -759,11 +823,11 @@
         <div class="principle"><h3>Machine-enforced quality</h3><p>Human and agent contributions clear the same tests, coverage, architecture, packaging, and bundle-size gates.</p></div>
         <div class="principle"><h3>Explicit by design</h3><p>Bounded packages, plain data, descriptive symbols, and deterministic output make the system legible to people and machines.</p></div>
       </div>
-      <div class="pipeline" aria-label="Delivery pipeline">
-        <div class="panel pipeline-step"><strong>Agent workspace</strong><span>isolated execution</span></div>
-        <div class="panel pipeline-step"><strong>Verification</strong><span>tests · mutation · coverage</span></div>
-        <div class="panel pipeline-step"><strong>Quality gates</strong><span>API · boundaries · packaging · size</span></div>
-        <div class="panel pipeline-step"><strong>Human review</strong><span>approval before merge</span></div>
+      <div class="pipeline" role="list" aria-label="Delivery pipeline">
+        <div class="panel pipeline-step" role="listitem"><strong>Agent workspace</strong><span>isolated execution</span></div>
+        <div class="panel pipeline-step" role="listitem"><strong>Verification</strong><span>tests · mutation · coverage</span></div>
+        <div class="panel pipeline-step" role="listitem"><strong>Quality gates</strong><span>API · boundaries · packaging · size</span></div>
+        <div class="panel pipeline-step" role="listitem"><strong>Human review</strong><span>approval before merge</span></div>
       </div>
     </section>
 
@@ -843,9 +907,12 @@
     <section aria-label="Engineering">
       <h2 class="eyebrow">Built to ship at scale</h2>
       <div class="stats">
+        <!-- "independently versioned packages" was a monorepo-wide count this repo cannot see, and it
+             drifted. The label now describes what the substituted number actually measures: the
+             packages @flighthq/sdk re-exports, at the version this build resolved. -->
         <div class="stat">
           <span class="stat-number">__FLIGHT_PACKAGE_COUNT__</span>
-          <span class="stat-label">independently versioned packages and growing</span>
+          <span class="stat-label">independently versioned packages in __FLIGHT_SDK_VERSION__</span>
         </div>
         <div class="stat">
           <span class="stat-number">19,000+</span>
@@ -867,11 +934,11 @@
       <h2 class="eyebrow" id="languages-title">One source. Three languages.</h2>
       <div class="panel quickstart">
         <p class="story-copy">Flight’s Rust and Haxe ports are mechanically generated from TypeScript through a normalized intermediate representation. Deterministic emission keeps the APIs synchronized without maintaining three implementations by hand.</p>
-        <div class="pipeline" aria-label="Source transpilation pipeline">
-          <div class="panel pipeline-step"><strong>TypeScript</strong><span>canonical source</span></div>
-          <div class="panel pipeline-step"><strong>AST</strong><span>parsed structure</span></div>
-          <div class="panel pipeline-step"><strong>Normalized IR</strong><span>portable semantics</span></div>
-          <div class="panel pipeline-step"><strong>Rust · Haxe</strong><span>deterministic output</span></div>
+        <div class="pipeline" role="list" aria-label="Source transpilation pipeline">
+          <div class="panel pipeline-step" role="listitem"><strong>TypeScript</strong><span>canonical source</span></div>
+          <div class="panel pipeline-step" role="listitem"><strong>AST</strong><span>parsed structure</span></div>
+          <div class="panel pipeline-step" role="listitem"><strong>Normalized IR</strong><span>portable semantics</span></div>
+          <div class="panel pipeline-step" role="listitem"><strong>Rust · Haxe</strong><span>deterministic output</span></div>
         </div>
       </div>
     </section>
@@ -905,11 +972,11 @@
         <h3 class="cap-heading">3D</h3>
         <div class="grid grid-6">
           <a class="cap" href="/examples/scene3d/webgl/">Meshes</a>
-          <span class="cap" aria-disabled="true">PBR Materials</span>
-          <span class="cap" aria-disabled="true">Lighting</span>
-          <span class="cap" aria-disabled="true">Cameras</span>
-          <span class="cap" aria-disabled="true">Skeletal</span>
-          <span class="cap" aria-disabled="true">Ray Picking</span>
+          <span class="cap" data-no-example>PBR Materials</span>
+          <span class="cap" data-no-example>Lighting</span>
+          <span class="cap" data-no-example>Cameras</span>
+          <span class="cap" data-no-example>Skeletal</span>
+          <span class="cap" data-no-example>Ray Picking</span>
         </div>
       </div>
 
@@ -917,21 +984,21 @@
         <h3 class="cap-heading">Animation</h3>
         <div class="grid grid-6">
           <a class="cap" href="/examples/tween/canvas/">Tweens</a>
-          <span class="cap" aria-disabled="true">Springs</span>
+          <span class="cap" data-no-example>Springs</span>
           <a class="cap" href="/examples/movieclip/canvas/">Timelines</a>
-          <span class="cap" aria-disabled="true">State Machines</span>
-          <span class="cap" aria-disabled="true">Blend Trees</span>
-          <span class="cap" aria-disabled="true">Easing</span>
+          <span class="cap" data-no-example>State Machines</span>
+          <span class="cap" data-no-example>Blend Trees</span>
+          <span class="cap" data-no-example>Easing</span>
         </div>
       </div>
 
       <div class="cap-group">
         <h3 class="cap-heading">Physics &amp; Collision</h3>
         <div class="grid grid-4">
-          <span class="cap" aria-disabled="true">Rigid Bodies</span>
-          <span class="cap" aria-disabled="true">Joints</span>
-          <span class="cap" aria-disabled="true">Collision</span>
-          <span class="cap" aria-disabled="true">Spatial Index</span>
+          <span class="cap" data-no-example>Rigid Bodies</span>
+          <span class="cap" data-no-example>Joints</span>
+          <span class="cap" data-no-example>Collision</span>
+          <span class="cap" data-no-example>Spatial Index</span>
         </div>
       </div>
 
@@ -941,7 +1008,7 @@
           <a class="cap" href="/examples/effects/webgl/">Filters</a>
           <a class="cap" href="/examples/adjustments/webgl/">Blend Modes</a>
           <a class="cap" href="/examples/effects/webgl/">Masks</a>
-          <span class="cap" aria-disabled="true">Post-Processing</span>
+          <span class="cap" data-no-example>Post-Processing</span>
         </div>
       </div>
 
@@ -950,22 +1017,23 @@
         <div class="grid grid-6">
           <a class="cap" href="/examples/sound/canvas/">Audio</a>
           <a class="cap" href="/examples/video/canvas/">Video</a>
-          <span class="cap" aria-disabled="true">Input</span>
-          <span class="cap" aria-disabled="true">Multi-Window</span>
-          <span class="cap" aria-disabled="true">Sensors</span>
-          <span class="cap" aria-disabled="true">Networking</span>
+          <span class="cap" data-no-example>Input</span>
+          <span class="cap" data-no-example>Multi-Window</span>
+          <span class="cap" data-no-example>Sensors</span>
+          <span class="cap" data-no-example>Networking</span>
         </div>
       </div>
     </section>
 
-    <main class="panel final-cta">
-      <h2>Build with Flight</h2>
-      <p>Start with a focused example, install the complete SDK, or inspect the source.</p>
-      <nav class="actions" aria-label="Build with Flight">
-        <a class="button primary" href="/examples/">Browse API examples</a>
-        <a class="button" href="https://www.npmjs.com/package/@flighthq/sdk">View on npm</a>
-        <a class="button" href="https://github.com/flighthq/flight">GitHub</a>
-      </nav>
+      <section class="panel final-cta" aria-labelledby="final-cta-title">
+        <h2 id="final-cta-title">Build with Flight</h2>
+        <p>Start with a focused example, install the complete SDK, or inspect the source.</p>
+        <nav class="actions" aria-label="Build with Flight">
+          <a class="button primary" href="/examples/">Browse API examples</a>
+          <a class="button" href="https://www.npmjs.com/package/@flighthq/sdk">View on npm</a>
+          <a class="button" href="https://github.com/flighthq/flight">GitHub</a>
+        </nav>
+      </section>
     </main>
 
     <footer>

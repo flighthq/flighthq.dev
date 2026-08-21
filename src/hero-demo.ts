@@ -111,6 +111,8 @@ export function startHeroDemo(): void {
   registerCanvasImageTextureResolver(resolvers);
 
   const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.demo-tab'));
+  // Declared ahead of `select` and `frame`, both of which branch on it.
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let scene: Viewport = EXAMPLES[0].build(pixelRatio);
   sourceEl.innerHTML = EXAMPLES[0].code;
   let customCanvas: HTMLCanvasElement | null = null;
@@ -143,15 +145,24 @@ export function startHeroDemo(): void {
       tab.setAttribute('aria-selected', String(active));
       tab.tabIndex = active ? 0 : -1;
     }
+
+    // The frame loop has stopped under reduced motion (see `frame`), so the newly built scene would
+    // never be drawn. Ask for the one frame that draws it.
+    if (reducedMotion) requestAnimationFrame(frame);
   }
   for (const tab of tabs) {
     const example = EXAMPLES.find((entry) => entry.id === tab.dataset.demo);
     if (example !== undefined) tab.addEventListener('click', () => select(example));
   }
+  // Arrow/Home/End move between tabs, per the ARIA tabs pattern. Guarded on a non-empty `tabs` and on
+  // the focused element actually being one of them: with no tabs the modulo below is `% 0`, which is
+  // NaN, and `tabs[NaN].focus()` throws — and preventDefault must not swallow arrow keys pressed on
+  // something in this container that is not a tab.
   document.querySelector('.demo-tabs')?.addEventListener('keydown', (event) => {
     if (!(event instanceof KeyboardEvent) || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    const current = tabs.indexOf(document.activeElement as HTMLButtonElement);
+    if (current === -1) return;
     event.preventDefault();
-    const current = Math.max(0, tabs.indexOf(document.activeElement as HTMLButtonElement));
     const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1
       : (current + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
     tabs[next].focus();
@@ -159,7 +170,6 @@ export function startHeroDemo(): void {
   });
 
   let prev = 0;
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let frames = 0;
   let fpsAt = 0;
   let fps = 0;
@@ -186,13 +196,18 @@ export function startHeroDemo(): void {
 
     if (statEl !== null) {
       if (scene.statusLabel !== undefined) {
-        statEl.textContent = `${scene.statusLabel} · ${fps} fps`;
+        // No fps under reduced motion: the scene is drawn once and held, so a frame rate would be
+        // measuring the loop that is deliberately not running.
+        statEl.textContent = reducedMotion ? scene.statusLabel : `${scene.statusLabel} · ${fps} fps`;
         statEl.style.display = '';
       } else {
         statEl.style.display = 'none';
       }
     }
-    requestAnimationFrame(frame);
+    // Under reduced motion the scene never changes between selections, so the loop stops after drawing
+    // it. Re-scheduling to redraw an identical frame sixty times a second is the cost this preference
+    // asks us to avoid; `select` requests a single frame when the visitor picks a different demo.
+    if (!reducedMotion) requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
 }
