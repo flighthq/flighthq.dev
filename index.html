@@ -280,8 +280,8 @@
       }
 
       .demo-tabs {
-        display: flex;
-        flex-wrap: wrap;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 4px;
         margin-bottom: 14px;
       }
@@ -364,6 +364,7 @@
           grid-template-columns: 1fr;
         }
         .demo-tabs {
+          display: flex;
           flex-wrap: nowrap;
           overflow-x: auto;
           padding-bottom: 5px;
@@ -466,8 +467,14 @@
       /* ── Capability grid ─────────────────────────────────────────────────── */
       .grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
         gap: 8px;
+      }
+
+      .grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+      @media (max-width: 420px) {
+        .grid-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       }
 
       .cap {
@@ -884,7 +891,7 @@
 
       <div class="cap-group">
         <h3 class="cap-heading">Rendering</h3>
-        <div class="grid">
+        <div class="grid grid-6">
           <a class="cap" href="/examples/shapes/canvas/">Shapes</a>
           <a class="cap" href="/examples/bitmap/canvas/">Bitmaps</a>
           <a class="cap" href="/examples/text/canvas/">Text</a>
@@ -896,7 +903,7 @@
 
       <div class="cap-group">
         <h3 class="cap-heading">3D</h3>
-        <div class="grid">
+        <div class="grid grid-6">
           <a class="cap" href="/examples/scene3d/webgl/">Meshes</a>
           <span class="cap" aria-disabled="true">PBR Materials</span>
           <span class="cap" aria-disabled="true">Lighting</span>
@@ -908,7 +915,7 @@
 
       <div class="cap-group">
         <h3 class="cap-heading">Animation</h3>
-        <div class="grid">
+        <div class="grid grid-6">
           <a class="cap" href="/examples/tween/canvas/">Tweens</a>
           <span class="cap" aria-disabled="true">Springs</span>
           <a class="cap" href="/examples/movieclip/canvas/">Timelines</a>
@@ -920,7 +927,7 @@
 
       <div class="cap-group">
         <h3 class="cap-heading">Physics &amp; Collision</h3>
-        <div class="grid">
+        <div class="grid grid-4">
           <span class="cap" aria-disabled="true">Rigid Bodies</span>
           <span class="cap" aria-disabled="true">Joints</span>
           <span class="cap" aria-disabled="true">Collision</span>
@@ -930,7 +937,7 @@
 
       <div class="cap-group">
         <h3 class="cap-heading">Effects</h3>
-        <div class="grid">
+        <div class="grid grid-4">
           <a class="cap" href="/examples/effects/webgl/">Filters</a>
           <a class="cap" href="/examples/adjustments/webgl/">Blend Modes</a>
           <a class="cap" href="/examples/effects/webgl/">Masks</a>
@@ -940,7 +947,7 @@
 
       <div class="cap-group">
         <h3 class="cap-heading">Platform</h3>
-        <div class="grid">
+        <div class="grid grid-6">
           <a class="cap" href="/examples/sound/canvas/">Audio</a>
           <a class="cap" href="/examples/video/canvas/">Video</a>
           <span class="cap" aria-disabled="true">Input</span>
