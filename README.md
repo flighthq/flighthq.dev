@@ -14,9 +14,28 @@ The count is the number of packages `@flighthq/sdk` re-exports, which is what in
 It is deliberately not a monorepo-wide total: this repo cannot see the monorepo, so such a number
 could only be hand-maintained, which is how the previous hardcoded `166` went stale.
 
+The **unit-test count** is measured too, via `scripts/count-sdk-tests.ts` → `__FLIGHT_TEST_COUNT__`.
+Every `@flighthq` package publishes its `src/**/*.test.ts` (see the `files` field in their manifests),
+so the suite is on disk after `npm ci` and can be counted rather than claimed. The count is static —
+it does not run vitest, which would need every package's dev dependencies — and it counts:
+
+- each `it(...)` / `test(...)` call site
+- each `it.each(table)(...)` expanded by the number of top-level rows, as vitest registers one per row
+- a test declared inside a loop **once**, as written rather than as executed
+
+Comments and string literals are stripped first, so an `it(` in either does not count. That makes the
+result a floor: the suite registers at least this many. It reconciles exactly against a raw grep
+(15,413 plain call sites + 269 from 41 `it.each` blocks = 15,682 at v0.3.0). Cost is about a second
+per build.
+
+The counter carries its own cases and runs them **during the build**, before it will substitute
+anything — a counter that has quietly started miscounting is the one failure mode that would put a
+confident wrong number on the page. Run them on their own with `npm run check:metrics`.
+
 Bundle sizes come from `src/size.baseline.json`, committed from a real gzip measurement.
 
-The remaining figures in the "Built to ship at scale" section — test count and coverage — are still
-hardcoded in `index.html`, because nothing in this repo can observe them. They will drift. Publishing
-them from the monorepo's CI into a committed `src/metrics.json` (same shape as the size baseline,
-plus the date measured) is the way to fix that.
+**Still hand-maintained:** the `90%+ test coverage` stat in `index.html`. Coverage cannot be derived
+without executing the suite under instrumentation, which is not something a website build should do.
+It is the one figure on the page nobody can check, and it will drift. Either publish it from the
+monorepo's CI into a committed `src/metrics.json` (same shape as the size baseline, plus the date
+measured), or drop the stat.

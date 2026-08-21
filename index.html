@@ -914,9 +914,11 @@
           <span class="stat-number">__FLIGHT_PACKAGE_COUNT__</span>
           <span class="stat-label">independently versioned packages in __FLIGHT_SDK_VERSION__</span>
         </div>
+        <!-- Counted at build time from the .test.ts files the @flighthq packages publish, so this is
+             a figure anyone can reproduce by installing the SDK. See scripts/count-sdk-tests.ts. -->
         <div class="stat">
-          <span class="stat-number">19,000+</span>
-          <span class="stat-label">unit tests</span>
+          <span class="stat-number">__FLIGHT_TEST_COUNT__</span>
+          <span class="stat-label">unit tests shipped in __FLIGHT_SDK_VERSION__</span>
         </div>
         <div class="stat">
           <span class="stat-number">90%+</span>

@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
+import { countSdkTests, selfTestFailures } from './scripts/count-sdk-tests';
+
 // The landing page, deployed at the flighthq.ai root (base "/"). Unlike the monorepo's landing config,
 // there is NO workspace alias: `@flighthq/sdk` resolves to the published package in node_modules, so
 // this builds against exactly what real consumers install. The /reference/ subpath is not built here —
@@ -11,6 +13,7 @@ import { defineConfig } from 'vite';
 // "/" — setting VITE_BASE to a subpath would move the assets but not the links, and the site would
 // half-break. Make the links base-relative before pointing this anywhere but the root.
 const SDK_MANIFEST = new URL('node_modules/@flighthq/sdk/package.json', import.meta.url);
+const FLIGHT_PACKAGES = fileURLToPath(new URL('node_modules/@flighthq', import.meta.url));
 
 // The page's package count and version are MEASURED from the SDK this build actually resolved, not
 // carried as prose. That is the whole point: "166" was hardcoded in the HTML, drifted, and was then
@@ -49,9 +52,26 @@ export default defineConfig({
       name: 'flight-site-metrics',
       transformIndexHtml(html) {
         const { packageCount, version } = readSdkMetrics();
+        // The SDK ships its own `src/**/*.test.ts`, so the suite is on disk after `npm ci` and the
+        // test figure is measurable too. ~1s over ~1,350 files, once per build.
+        const failures = selfTestFailures();
+        if (failures.length > 0) {
+          throw new Error(
+            `flight-site-metrics: the test counter failed its own cases, so its number cannot be ` +
+              `trusted on a public page:\n  ${failures.join('\n  ')}`,
+          );
+        }
+        const { tests } = countSdkTests(FLIGHT_PACKAGES);
+        if (tests === 0) {
+          throw new Error(
+            `flight-site-metrics: found no tests under ${FLIGHT_PACKAGES}. The @flighthq packages ` +
+              'publish their .test.ts sources; if that changed, drop the test figure rather than ship a guess.',
+          );
+        }
         return html
           .replaceAll('__FLIGHT_PACKAGE_COUNT__', packageCount)
-          .replaceAll('__FLIGHT_SDK_VERSION__', `v${version}`);
+          .replaceAll('__FLIGHT_SDK_VERSION__', `v${version}`)
+          .replaceAll('__FLIGHT_TEST_COUNT__', tests.toLocaleString('en-US'));
       },
     },
   ],
