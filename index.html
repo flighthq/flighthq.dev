@@ -587,8 +587,12 @@
       /* ── Engineering stats ──────────────────────────────────────────────── */
       .stats {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 12px;
+      }
+
+      @media (max-width: 420px) {
+        .stats { grid-template-columns: 1fr; }
       }
 
       .stat {
@@ -675,7 +679,7 @@
       </div>
       <nav class="actions" aria-label="Get started">
         <a class="button primary" href="https://ports.flighthq.ai">See Flight in action</a>
-        <a class="button" href="examples/">Browse API examples</a>
+        <a class="button" href="/examples/">Browse API examples</a>
         <a class="button" href="https://github.com/flighthq/flight">GitHub</a>
       </nav>
     </header>
@@ -685,7 +689,7 @@
       <div class="panel quickstart">
         <p>Install Flight, import only the capabilities you need, and let your bundler remove the rest.</p>
         <div class="command"><code id="install-command">npm i @flighthq/sdk</code><button class="copy" type="button" data-copy="install-command">Copy</button></div>
-        <div class="story-links"><a href="examples/">Browse focused API examples →</a></div>
+        <div class="story-links"><a href="/examples/">Browse focused API examples →</a></div>
       </div>
     </section>
 
@@ -710,7 +714,7 @@
       </div>
       <p class="demo-note">
         Rendered live with Flight. The same scene runs on
-        <a href="examples/">every backend</a> — Canvas, DOM, WebGL, WebGPU — through one API.
+        <a href="/examples/">every backend</a> — Canvas, DOM, WebGL, WebGPU — through one API.
       </p>
     </section>
 
@@ -870,19 +874,19 @@
       <div class="cap-group">
         <h3 class="cap-heading">Rendering</h3>
         <div class="grid">
-          <a class="cap" href="examples/shapes/canvas/">Shapes</a>
-          <a class="cap" href="examples/bitmap/canvas/">Bitmaps</a>
-          <a class="cap" href="examples/text/canvas/">Text</a>
-          <a class="cap" href="examples/tilemap/canvas/">Tilemaps</a>
-          <a class="cap" href="examples/particles/webgl/">Particles</a>
-          <a class="cap" href="examples/spritesheet/canvas/">Spritesheets</a>
+          <a class="cap" href="/examples/shapes/canvas/">Shapes</a>
+          <a class="cap" href="/examples/bitmap/canvas/">Bitmaps</a>
+          <a class="cap" href="/examples/text/canvas/">Text</a>
+          <a class="cap" href="/examples/tilemap/canvas/">Tilemaps</a>
+          <a class="cap" href="/examples/particles/webgl/">Particles</a>
+          <a class="cap" href="/examples/spritesheet/canvas/">Spritesheets</a>
         </div>
       </div>
 
       <div class="cap-group">
         <h3 class="cap-heading">3D</h3>
         <div class="grid">
-          <a class="cap" href="examples/scene3d/webgl/">Meshes</a>
+          <a class="cap" href="/examples/scene3d/webgl/">Meshes</a>
           <span class="cap" aria-disabled="true">PBR Materials</span>
           <span class="cap" aria-disabled="true">Lighting</span>
           <span class="cap" aria-disabled="true">Cameras</span>
@@ -894,9 +898,9 @@
       <div class="cap-group">
         <h3 class="cap-heading">Animation</h3>
         <div class="grid">
-          <a class="cap" href="examples/tween/canvas/">Tweens</a>
+          <a class="cap" href="/examples/tween/canvas/">Tweens</a>
           <span class="cap" aria-disabled="true">Springs</span>
-          <a class="cap" href="examples/movieclip/canvas/">Timelines</a>
+          <a class="cap" href="/examples/movieclip/canvas/">Timelines</a>
           <span class="cap" aria-disabled="true">State Machines</span>
           <span class="cap" aria-disabled="true">Blend Trees</span>
           <span class="cap" aria-disabled="true">Easing</span>
@@ -916,9 +920,9 @@
       <div class="cap-group">
         <h3 class="cap-heading">Effects</h3>
         <div class="grid">
-          <a class="cap" href="examples/effects/webgl/">Filters</a>
-          <a class="cap" href="examples/adjustments/webgl/">Blend Modes</a>
-          <a class="cap" href="examples/effects/webgl/">Masks</a>
+          <a class="cap" href="/examples/effects/webgl/">Filters</a>
+          <a class="cap" href="/examples/adjustments/webgl/">Blend Modes</a>
+          <a class="cap" href="/examples/effects/webgl/">Masks</a>
           <span class="cap" aria-disabled="true">Post-Processing</span>
         </div>
       </div>
@@ -926,8 +930,8 @@
       <div class="cap-group">
         <h3 class="cap-heading">Platform</h3>
         <div class="grid">
-          <a class="cap" href="examples/sound/canvas/">Audio</a>
-          <a class="cap" href="examples/video/canvas/">Video</a>
+          <a class="cap" href="/examples/sound/canvas/">Audio</a>
+          <a class="cap" href="/examples/video/canvas/">Video</a>
           <span class="cap" aria-disabled="true">Input</span>
           <span class="cap" aria-disabled="true">Multi-Window</span>
           <span class="cap" aria-disabled="true">Sensors</span>
@@ -940,7 +944,7 @@
       <h2>Build with Flight</h2>
       <p>Start with a focused example, install the complete SDK, or inspect the source.</p>
       <nav class="actions" aria-label="Build with Flight">
-        <a class="button primary" href="examples/">Browse API examples</a>
+        <a class="button primary" href="/examples/">Browse API examples</a>
         <a class="button" href="https://www.npmjs.com/package/@flighthq/sdk">View on npm</a>
         <a class="button" href="https://github.com/flighthq/flight">GitHub</a>
       </nav>

@@ -1,12 +1,5 @@
 import { fillSizeFigures } from './size-figures';
 
-const base = import.meta.env.BASE_URL;
-for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-tool]')) {
-  const raw = link.getAttribute('href') ?? '';
-  if (raw.startsWith('http')) continue;
-  link.href = `${base}${link.dataset.tool}/`;
-}
-
 // A single Flight-rendered background: a drifting particle field fills the screen, so the page
 // dogfoods the SDK instead of faking motion with CSS. It is progressive enhancement — the page is
 // fully readable over the static dark background without it, so this is deliberately not wrapped in
