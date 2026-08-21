@@ -683,13 +683,16 @@
       }
 
       /* The SDK version the figure beside it was measured from, carried inside .stat-number so the
-         number and the version it belongs to read as one fact. Same blue, set smaller and lighter so
-         the figure still leads. Only the measured stats carry it. */
+         number and the version it belongs to read as one fact. Only the measured stats carry it.
+         The colour is the logo's darker body tone against .stat-number's lighter wing tone, so the
+         pair echoes the two-tone mark instead of inventing a third blue: dimming the wing colour with
+         opacity blends it toward the panel and lands on #5d8abd — s42%, well outside the s76–100%
+         the rest of the palette holds, which reads as a washed-out grey-blue rather than as Flight. */
       .stat-version {
+        color: #548ee8;
         font-size: 13px;
         font-weight: 600;
         letter-spacing: 0;
-        opacity: 0.72;
       }
 
       .stat-label {
