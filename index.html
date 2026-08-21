@@ -440,6 +440,19 @@
         line-height: 1.5;
       }
 
+      .showcase .tool {
+        padding: 30px 28px;
+        background: linear-gradient(135deg, rgba(26, 39, 64, 0.86), rgba(22, 22, 22, 0.76));
+        border-color: #33445f;
+      }
+
+      .showcase .tool-name { font-size: 19px; }
+      .showcase .tool-desc { font-size: 13px; }
+
+      .final-cta { padding: 26px 24px; text-align: center; }
+      .final-cta h2 { color: #d8e6fa; font-size: 18px; }
+      .final-cta p { margin-top: 8px; color: #8b93a3; line-height: 1.5; }
+
       /* ── Capability grid ─────────────────────────────────────────────────── */
       .grid {
         display: grid;
@@ -661,8 +674,8 @@
         <span class="renderer">Platform</span>
       </div>
       <nav class="actions" aria-label="Get started">
-        <a class="button primary" href="#quick-start">Get started</a>
-        <a class="button" href="examples/">View examples</a>
+        <a class="button primary" href="https://ports.flighthq.ai">See Flight in action</a>
+        <a class="button" href="examples/">Browse API examples</a>
         <a class="button" href="https://github.com/flighthq/flight">GitHub</a>
       </nav>
     </header>
@@ -672,7 +685,7 @@
       <div class="panel quickstart">
         <p>Install Flight, import only the capabilities you need, and let your bundler remove the rest.</p>
         <div class="command"><code id="install-command">npm i @flighthq/sdk</code><button class="copy" type="button" data-copy="install-command">Copy</button></div>
-        <div class="story-links"><a href="examples/">Explore runnable examples →</a></div>
+        <div class="story-links"><a href="examples/">Browse focused API examples →</a></div>
       </div>
     </section>
 
@@ -699,6 +712,20 @@
         Rendered live with Flight. The same scene runs on
         <a href="examples/">every backend</a> — Canvas, DOM, WebGL, WebGPU — through one API.
       </p>
+    </section>
+
+    <section class="wide showcase" aria-labelledby="showcase-title">
+      <h2 class="eyebrow" id="showcase-title">See Flight in action</h2>
+      <a class="tool" href="https://ports.flighthq.ai">
+        <div class="tool-name">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="16" rx="2" />
+            <line x1="12" y1="4" x2="12" y2="20" />
+          </svg>
+          Explore full scenes and playable demos
+        </div>
+        <p class="tool-desc">See Flight recreations of OpenFL, Starling, and AwayJS applications—including games and complete 3D scenes—running across Flight’s renderers.</p>
+      </a>
     </section>
 
     <section aria-labelledby="agents-title">
@@ -909,34 +936,14 @@
       </div>
     </section>
 
-    <!-- Examples & ports: the "go explore" exit, placed last once the case is made. -->
-    <main class="tools">
-      <a class="tool" data-tool="examples" href="examples/">
-        <div class="tool-name">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="3" y="4" width="18" height="16" rx="2" />
-            <path d="M3 9h18" />
-            <path d="M9 9v11" />
-          </svg>
-          Examples
-        </div>
-        <p class="tool-desc">
-          Browse the example gallery and flip each scene between the DOM, Canvas, WebGL, and WebGPU renderers.
-        </p>
-      </a>
-      <a class="tool" data-tool="ports" href="https://ports.flighthq.ai">
-        <div class="tool-name">
-          <!-- Split-panel icon: two frames side by side -->
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="2" y="4" width="20" height="16" rx="2" />
-            <line x1="12" y1="4" x2="12" y2="20" />
-          </svg>
-          Ports
-        </div>
-        <p class="tool-desc">
-          OpenFL, Starling, and AwayJS examples ported to Flight — running on every renderer.
-        </p>
-      </a>
+    <main class="panel final-cta">
+      <h2>Build with Flight</h2>
+      <p>Start with a focused example, install the complete SDK, or inspect the source.</p>
+      <nav class="actions" aria-label="Build with Flight">
+        <a class="button primary" href="examples/">Browse API examples</a>
+        <a class="button" href="https://www.npmjs.com/package/@flighthq/sdk">View on npm</a>
+        <a class="button" href="https://github.com/flighthq/flight">GitHub</a>
+      </nav>
     </main>
 
     <footer>
