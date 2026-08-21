@@ -16,6 +16,7 @@ import {
   ParticleEmitter2DKind,
   prepareScene2DRender,
   prewarmParticleEmitter2D,
+  registerGlImageTextureResolver,
   registerGlStandardMaterial,
   registerRenderer,
   renderGlBackground,
@@ -67,6 +68,12 @@ export function startParticleBackground(): void {
   });
   registerRenderer(state, ParticleEmitter2DKind, defaultGlParticleEmitter2DRenderer);
   registerGlStandardMaterial(state);
+  // Texture resolution is opt-in per source kind: without a resolver for the kind a texture carries,
+  // resolveGlTexture returns null and the particle renderer returns before it draws — a silent no-op
+  // that leaves only the cleared background, which is the same colour as the CSS one. The mote atlas
+  // is built from a canvas, so its source is an image resource; that is the one kind to register.
+  // The Canvas-backed hero demo registers its own resolvers for the same reason.
+  registerGlImageTextureResolver(state);
   // Opt into per-node blend modes so the emitter's additive (glow) blend takes effect.
   enableGlBlendModeSupport(state);
 
