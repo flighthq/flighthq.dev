@@ -34,8 +34,10 @@ confident wrong number on the page. Run them on their own with `npm run check:me
 
 Bundle sizes come from `src/size.baseline.json`, committed from a real gzip measurement.
 
-**Still hand-maintained:** the `90%+ test coverage` stat in `index.html`. Coverage cannot be derived
-without executing the suite under instrumentation, which is not something a website build should do.
-It is the one figure on the page nobody can check, and it will drift. Either publish it from the
-monorepo's CI into a committed `src/metrics.json` (same shape as the size baseline, plus the date
-measured), or drop the stat.
+**Hand-maintained by design:** the `90%+ test coverage` stat in `index.html`. Coverage cannot be
+derived without executing the suite under instrumentation, which is not something a website build
+should do. It is stated as a floor (`90%+`) rather than a precise figure precisely so that it stays
+true between refreshes — update it when it stops being a floor, not on every release.
+
+Note which stats carry a version in the blue and which do not: `(v0.3.0)` marks a figure measured from
+the SDK this build resolved. Coverage and the language count carry none, because they are not.

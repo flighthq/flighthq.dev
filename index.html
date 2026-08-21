@@ -682,6 +682,16 @@
         letter-spacing: -0.02em;
       }
 
+      /* The SDK version the figure beside it was measured from, carried inside .stat-number so the
+         number and the version it belongs to read as one fact. Same blue, set smaller and lighter so
+         the figure still leads. Only the measured stats carry it. */
+      .stat-version {
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0;
+        opacity: 0.72;
+      }
+
       .stat-label {
         display: block;
         margin-top: 5px;
@@ -742,7 +752,7 @@
       <!-- Both figures are substituted at build time from the @flighthq/sdk actually installed here
            (see the flight-site-metrics plugin in vite.config.ts), so the count and the version it
            describes can never disagree with each other or drift out of date. -->
-      <p class="subtag">__FLIGHT_PACKAGE_COUNT__ packages in __FLIGHT_SDK_VERSION__ · tree-shakable · side-effect free</p>
+      <p class="subtag">__FLIGHT_PACKAGE_COUNT__ packages (__FLIGHT_SDK_VERSION__) · tree-shakable · side-effect free</p>
       <div class="renderers">
         <span class="renderer">2D</span>
         <span class="renderer">3D</span>
@@ -911,14 +921,14 @@
              drifted. The label now describes what the substituted number actually measures: the
              packages @flighthq/sdk re-exports, at the version this build resolved. -->
         <div class="stat">
-          <span class="stat-number">__FLIGHT_PACKAGE_COUNT__</span>
-          <span class="stat-label">independently versioned packages in __FLIGHT_SDK_VERSION__</span>
+          <span class="stat-number">__FLIGHT_PACKAGE_COUNT__ <span class="stat-version">(__FLIGHT_SDK_VERSION__)</span></span>
+          <span class="stat-label">independently versioned packages</span>
         </div>
         <!-- Counted at build time from the .test.ts files the @flighthq packages publish, so this is
              a figure anyone can reproduce by installing the SDK. See scripts/count-sdk-tests.ts. -->
         <div class="stat">
-          <span class="stat-number">__FLIGHT_TEST_COUNT__</span>
-          <span class="stat-label">unit tests shipped in __FLIGHT_SDK_VERSION__</span>
+          <span class="stat-number">__FLIGHT_TEST_COUNT__ <span class="stat-version">(__FLIGHT_SDK_VERSION__)</span></span>
+          <span class="stat-label">unit tests shipped in the packages</span>
         </div>
         <div class="stat">
           <span class="stat-number">90%+</span>
