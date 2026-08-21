@@ -166,7 +166,6 @@
         color: #cfe1ff;
         font-family: ui-monospace, monospace;
       }
-      .sample { margin-top: 12px; padding: 13px; overflow-x: auto; background: #111318; border-radius: 8px; color: #aab3c0; font: 11.5px/1.6 ui-monospace, monospace; }
       .copy { border: 0; background: none; color: #7ab8ff; cursor: pointer; font: inherit; }
       .pipeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 18px; }
       .pipeline-step { position: relative; padding: 14px 10px; text-align: center; }
@@ -673,11 +672,6 @@
       <div class="panel quickstart">
         <p>Install Flight, import only the capabilities you need, and let your bundler remove the rest.</p>
         <div class="command"><code id="install-command">npm i @flighthq/sdk</code><button class="copy" type="button" data-copy="install-command">Copy</button></div>
-        <pre class="sample"><code>import { createShape, appendShapeBeginFill, appendShapeCircle } from '@flighthq/sdk';
-
-const shape = createShape();
-appendShapeBeginFill(shape, 0x3d7fffff);
-appendShapeCircle(shape, 80, 80, 48);</code></pre>
         <div class="story-links"><a href="examples/">Explore runnable examples →</a></div>
       </div>
     </section>
