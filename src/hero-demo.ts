@@ -137,14 +137,29 @@ export function startHeroDemo(): void {
       customCanvas = null;
     }
 
-    for (const tab of tabs) tab.classList.toggle('is-active', tab.dataset.demo === example.id);
+    for (const tab of tabs) {
+      const active = tab.dataset.demo === example.id;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+    }
   }
   for (const tab of tabs) {
     const example = EXAMPLES.find((entry) => entry.id === tab.dataset.demo);
     if (example !== undefined) tab.addEventListener('click', () => select(example));
   }
+  document.querySelector('.demo-tabs')?.addEventListener('keydown', (event) => {
+    if (!(event instanceof KeyboardEvent) || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const current = Math.max(0, tabs.indexOf(document.activeElement as HTMLButtonElement));
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1
+      : (current + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+    tabs[next].focus();
+    tabs[next].click();
+  });
 
   let prev = 0;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let frames = 0;
   let fpsAt = 0;
   let fps = 0;
@@ -158,7 +173,7 @@ export function startHeroDemo(): void {
       fpsAt = timeMs;
     }
 
-    scene.animate?.(timeMs, deltaMs);
+    if (!reducedMotion) scene.animate?.(timeMs, deltaMs);
 
     if (scene.render) {
       scene.render();

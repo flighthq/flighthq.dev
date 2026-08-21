@@ -3,15 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Flight — TypeScript SDK for AI Agents</title>
-    <meta name="description" content="A modular TypeScript SDK of 166 tree-shakable packages spanning 2D, 3D, physics, animation, and platform APIs — with an API surface designed for AI coding agents." />
+    <title>Flight — A TypeScript SDK built for and by AI agents</title>
+    <meta name="description" content="A modular TypeScript SDK for rendering, animation, physics, and platform APIs—built for and by coordinated AI coding agents, with human review and machine-enforced quality gates." />
+    <link rel="canonical" href="https://flighthq.ai/" />
     <meta property="og:title" content="Flight" />
-    <meta property="og:description" content="A TypeScript SDK of 166 tree-shakable packages — 2D, 3D, physics, animation, and platform APIs — designed for AI coding agents." />
+    <meta property="og:description" content="A modular TypeScript SDK built for and by coordinated AI coding agents." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://flighthq.ai" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://flighthq.ai/social-card.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Flight" />
-    <meta name="twitter:description" content="A TypeScript SDK of 166 tree-shakable packages — 2D, 3D, physics, animation, and platform APIs — designed for AI coding agents." />
+    <meta name="twitter:description" content="A modular TypeScript SDK built for and by coordinated AI coding agents." />
+    <meta name="twitter:image" content="https://flighthq.ai/social-card.svg" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Flight","description":"A modular TypeScript SDK built for and by coordinated AI coding agents.","codeRepository":"https://github.com/flighthq/flight","programmingLanguage":["TypeScript","Rust","Haxe"],"license":"https://opensource.org/licenses/MIT"}</script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <style>
       *,
@@ -124,6 +128,69 @@
         gap: 6px;
         justify-content: center;
         flex-wrap: wrap;
+      }
+
+      .actions {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin-top: 22px;
+      }
+
+      .button {
+        padding: 9px 15px;
+        border: 1px solid #33445f;
+        border-radius: 8px;
+        color: #cfe1ff;
+        background: rgba(61, 127, 255, 0.12);
+        text-decoration: none;
+        font-weight: 600;
+      }
+
+      .button.primary { background: #3d7fff; border-color: #3d7fff; color: white; }
+      .button:hover, .button:focus-visible { border-color: #7ab8ff; outline: none; }
+
+      .quickstart { padding: 22px 24px; }
+      .quickstart p, .story-copy { color: #8b93a3; line-height: 1.6; }
+      .command {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-top: 14px;
+        padding: 11px 13px;
+        border: 1px solid #2b3039;
+        border-radius: 8px;
+        background: #111318;
+        color: #cfe1ff;
+        font-family: ui-monospace, monospace;
+      }
+      .sample { margin-top: 12px; padding: 13px; overflow-x: auto; background: #111318; border-radius: 8px; color: #aab3c0; font: 11.5px/1.6 ui-monospace, monospace; }
+      .copy { border: 0; background: none; color: #7ab8ff; cursor: pointer; font: inherit; }
+      .pipeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 18px; }
+      .pipeline-step { position: relative; padding: 14px 10px; text-align: center; }
+      .pipeline-step strong { display: block; color: #cfe1ff; font-size: 12px; }
+      .pipeline-step span { display: block; margin-top: 5px; color: #79828f; font-size: 10.5px; line-height: 1.4; }
+      .pipeline-step:not(:last-child)::after { content: '→'; position: absolute; right: -8px; top: 22px; color: #4f73a8; z-index: 2; }
+      .story-links { margin-top: 14px; }
+      .story-links a { color: #7ab8ff; text-decoration: none; }
+      .trust-note { margin-top: 13px; text-align: center; color: #657080; font-size: 11px; }
+      .trust-note a { color: #7d91ae; }
+      .cap[aria-disabled="true"] { opacity: .62; border-style: dashed; cursor: default; }
+
+      @media (max-width: 560px) {
+        body { padding: 42px 16px 36px; gap: 38px; }
+        h1 { font-size: 34px; }
+        .demo-tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 5px; }
+        .demo-code pre { min-height: 250px; }
+        .pipeline { grid-template-columns: 1fr; }
+        .pipeline-step:not(:last-child)::after { content: '↓'; top: auto; right: 50%; bottom: -12px; }
+        .size-row { grid-template-columns: 112px 1fr 50px; gap: 8px; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
       }
 
       .renderer {
@@ -296,6 +363,14 @@
       @media (max-width: 560px) {
         .demo-grid {
           grid-template-columns: 1fr;
+        }
+        .demo-tabs {
+          flex-wrap: nowrap;
+          overflow-x: auto;
+          padding-bottom: 5px;
+        }
+        .demo-code pre {
+          min-height: 250px;
         }
         .demo-code {
           border-right: none;
@@ -577,8 +652,8 @@
         </svg>
         Flight
       </h1>
-      <p class="tagline">A TypeScript SDK designed for AI agents</p>
-      <p class="subtag">166 packages · tree-shakable · side-effect free</p>
+      <p class="tagline">A TypeScript SDK built for—and by—AI coding agents</p>
+      <p class="subtag">__FLIGHT_PACKAGE_COUNT__ packages · tree-shakable · side-effect free</p>
       <div class="renderers">
         <span class="renderer">2D</span>
         <span class="renderer">3D</span>
@@ -586,24 +661,43 @@
         <span class="renderer">Animation</span>
         <span class="renderer">Platform</span>
       </div>
+      <nav class="actions" aria-label="Get started">
+        <a class="button primary" href="#quick-start">Get started</a>
+        <a class="button" href="examples/">View examples</a>
+        <a class="button" href="https://github.com/flighthq/flight">GitHub</a>
+      </nav>
     </header>
 
+    <section id="quick-start" aria-labelledby="quick-start-title">
+      <h2 class="eyebrow" id="quick-start-title">Start with one package—or the complete SDK</h2>
+      <div class="panel quickstart">
+        <p>Install Flight, import only the capabilities you need, and let your bundler remove the rest.</p>
+        <div class="command"><code id="install-command">npm i @flighthq/sdk</code><button class="copy" type="button" data-copy="install-command">Copy</button></div>
+        <pre class="sample"><code>import { createShape, appendShapeBeginFill, appendShapeCircle } from '@flighthq/sdk';
+
+const shape = createShape();
+appendShapeBeginFill(shape, 0x3d7fffff);
+appendShapeCircle(shape, 80, 80, 48);</code></pre>
+        <div class="story-links"><a href="examples/">Explore runnable examples →</a></div>
+      </div>
+    </section>
+
     <!-- Live code → render: the page dogfoods Flight, and the snippet is the actual render path. -->
-    <section class="wide" aria-label="Live example">
+    <section class="wide" aria-label="Live example" data-live-demo>
       <div class="panel demo-grid">
         <div class="demo-code">
-          <div class="demo-tabs" role="tablist">
-            <button class="demo-tab is-active" type="button" data-demo="shapes">Shapes</button>
-            <button class="demo-tab" type="button" data-demo="tween">Tweens</button>
-            <button class="demo-tab" type="button" data-demo="group">Scene</button>
-            <button class="demo-tab" type="button" data-demo="3d">3D</button>
-            <button class="demo-tab" type="button" data-demo="physics">Physics</button>
-            <button class="demo-tab" type="button" data-demo="batch">Batching</button>
-            <button class="demo-tab" type="button" data-demo="particles">Particles</button>
+          <div class="demo-tabs" role="tablist" aria-label="Live examples">
+            <button class="demo-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="demo-stage" data-demo="shapes">Shapes</button>
+            <button class="demo-tab" type="button" role="tab" aria-selected="false" aria-controls="demo-stage" tabindex="-1" data-demo="tween">Tweens</button>
+            <button class="demo-tab" type="button" role="tab" aria-selected="false" aria-controls="demo-stage" tabindex="-1" data-demo="group">Scene</button>
+            <button class="demo-tab" type="button" role="tab" aria-selected="false" aria-controls="demo-stage" tabindex="-1" data-demo="3d">3D</button>
+            <button class="demo-tab" type="button" role="tab" aria-selected="false" aria-controls="demo-stage" tabindex="-1" data-demo="physics">Physics</button>
+            <button class="demo-tab" type="button" role="tab" aria-selected="false" aria-controls="demo-stage" tabindex="-1" data-demo="batch">Batching</button>
+            <button class="demo-tab" type="button" role="tab" aria-selected="false" aria-controls="demo-stage" tabindex="-1" data-demo="particles">Particles</button>
           </div>
           <pre id="demo-source"></pre>
         </div>
-        <div class="demo-stage" id="demo-stage" aria-hidden="true">
+        <div class="demo-stage" id="demo-stage" role="tabpanel" aria-label="Rendered output">
           <span class="demo-stat" id="demo-stat"></span>
         </div>
       </div>
@@ -611,6 +705,23 @@
         Rendered live with Flight. The same scene runs on
         <a href="examples/">every backend</a> — Canvas, DOM, WebGL, WebGPU — through one API.
       </p>
+    </section>
+
+    <section aria-labelledby="agents-title">
+      <h2 class="eyebrow" id="agents-title">Built by agents. Governed like production software.</h2>
+      <p class="story-copy">Flight is developed by a coordinated fleet of coding agents running through Quimby, purpose-built orchestration infrastructure that provisions isolated workspaces across local and remote hosts, routes work between agents, and keeps every merge under human control.</p>
+      <div class="principles" style="margin-top: 16px">
+        <div class="principle"><h3>Coordinated development</h3><p>Agents work concurrently in isolated workspaces across local and remote hosts.</p></div>
+        <div class="principle"><h3>Human-gated delivery</h3><p>Quimby routes every change through review before it can enter the codebase.</p></div>
+        <div class="principle"><h3>Machine-enforced quality</h3><p>Human and agent contributions clear the same tests, coverage, architecture, packaging, and bundle-size gates.</p></div>
+        <div class="principle"><h3>Explicit by design</h3><p>Bounded packages, plain data, descriptive symbols, and deterministic output make the system legible to people and machines.</p></div>
+      </div>
+      <div class="pipeline" aria-label="Delivery pipeline">
+        <div class="panel pipeline-step"><strong>Agent workspace</strong><span>isolated execution</span></div>
+        <div class="panel pipeline-step"><strong>Verification</strong><span>tests · mutation · coverage</span></div>
+        <div class="panel pipeline-step"><strong>Quality gates</strong><span>API · boundaries · packaging · size</span></div>
+        <div class="panel pipeline-step"><strong>Human review</strong><span>approval before merge</span></div>
+      </div>
     </section>
 
     <!-- Principles: the "why", paired with the demo above — here's the explicit code, here's why. -->
@@ -690,17 +801,45 @@
       <h2 class="eyebrow">Built to ship at scale</h2>
       <div class="stats">
         <div class="stat">
-          <span class="stat-number">166</span>
-          <span class="stat-label">independently versioned packages</span>
+          <span class="stat-number">__FLIGHT_PACKAGE_COUNT__</span>
+          <span class="stat-label">independently versioned packages and growing</span>
         </div>
         <div class="stat">
-          <span class="stat-number">1,400+</span>
-          <span class="stat-label">automated test suites</span>
+          <span class="stat-number">19,000+</span>
+          <span class="stat-label">unit tests</span>
+        </div>
+        <div class="stat">
+          <span class="stat-number">90%+</span>
+          <span class="stat-label">test coverage</span>
         </div>
         <div class="stat">
           <span class="stat-number">3</span>
-          <span class="stat-label">target languages from one TypeScript source</span>
+          <span class="stat-label">languages from one TypeScript source</span>
         </div>
+      </div>
+      <p class="trust-note">Backed by mutation analysis and machine-enforced gates. <a href="https://github.com/flighthq/flight">Inspect the source and CI on GitHub.</a></p>
+    </section>
+
+    <section aria-labelledby="languages-title">
+      <h2 class="eyebrow" id="languages-title">One source. Three languages.</h2>
+      <div class="panel quickstart">
+        <p class="story-copy">Flight’s Rust and Haxe ports are mechanically generated from TypeScript through a normalized intermediate representation. Deterministic emission keeps the APIs synchronized without maintaining three implementations by hand.</p>
+        <div class="pipeline" aria-label="Source transpilation pipeline">
+          <div class="panel pipeline-step"><strong>TypeScript</strong><span>canonical source</span></div>
+          <div class="panel pipeline-step"><strong>AST</strong><span>parsed structure</span></div>
+          <div class="panel pipeline-step"><strong>Normalized IR</strong><span>portable semantics</span></div>
+          <div class="panel pipeline-step"><strong>Rust · Haxe</strong><span>deterministic output</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="uses-title">
+      <h2 class="eyebrow" id="uses-title">Made for visual software at any scale</h2>
+      <div class="principles">
+        <div class="principle"><h3>Games &amp; simulations</h3><p>Compose rendering, animation, input, collision, and physics without adopting a monolithic engine.</p></div>
+        <div class="principle"><h3>Interactive products</h3><p>Build data-rich interfaces and visual experiences across DOM, Canvas, WebGL, and WebGPU.</p></div>
+        <div class="principle"><h3>Agent-generated applications</h3><p>Give coding agents explicit, searchable APIs with clear ownership and predictable runtime behavior.</p></div>
+        <div class="principle"><h3>Cross-language systems</h3><p>Share the same API design across TypeScript, Rust, and Haxe through deterministic generation.</p></div>
       </div>
     </section>
 
@@ -723,11 +862,11 @@
         <h3 class="cap-heading">3D</h3>
         <div class="grid">
           <a class="cap" href="examples/scene3d/webgl/">Meshes</a>
-          <span class="cap">PBR Materials</span>
-          <span class="cap">Lighting</span>
-          <span class="cap">Cameras</span>
-          <span class="cap">Skeletal</span>
-          <span class="cap">Ray Picking</span>
+          <span class="cap" aria-disabled="true">PBR Materials</span>
+          <span class="cap" aria-disabled="true">Lighting</span>
+          <span class="cap" aria-disabled="true">Cameras</span>
+          <span class="cap" aria-disabled="true">Skeletal</span>
+          <span class="cap" aria-disabled="true">Ray Picking</span>
         </div>
       </div>
 
@@ -735,21 +874,21 @@
         <h3 class="cap-heading">Animation</h3>
         <div class="grid">
           <a class="cap" href="examples/tween/canvas/">Tweens</a>
-          <span class="cap">Springs</span>
+          <span class="cap" aria-disabled="true">Springs</span>
           <a class="cap" href="examples/movieclip/canvas/">Timelines</a>
-          <span class="cap">State Machines</span>
-          <span class="cap">Blend Trees</span>
-          <span class="cap">Easing</span>
+          <span class="cap" aria-disabled="true">State Machines</span>
+          <span class="cap" aria-disabled="true">Blend Trees</span>
+          <span class="cap" aria-disabled="true">Easing</span>
         </div>
       </div>
 
       <div class="cap-group">
         <h3 class="cap-heading">Physics &amp; Collision</h3>
         <div class="grid">
-          <span class="cap">Rigid Bodies</span>
-          <span class="cap">Joints</span>
-          <span class="cap">Collision</span>
-          <span class="cap">Spatial Index</span>
+          <span class="cap" aria-disabled="true">Rigid Bodies</span>
+          <span class="cap" aria-disabled="true">Joints</span>
+          <span class="cap" aria-disabled="true">Collision</span>
+          <span class="cap" aria-disabled="true">Spatial Index</span>
         </div>
       </div>
 
@@ -759,7 +898,7 @@
           <a class="cap" href="examples/effects/webgl/">Filters</a>
           <a class="cap" href="examples/adjustments/webgl/">Blend Modes</a>
           <a class="cap" href="examples/effects/webgl/">Masks</a>
-          <span class="cap">Post-Processing</span>
+          <span class="cap" aria-disabled="true">Post-Processing</span>
         </div>
       </div>
 
@@ -768,10 +907,10 @@
         <div class="grid">
           <a class="cap" href="examples/sound/canvas/">Audio</a>
           <a class="cap" href="examples/video/canvas/">Video</a>
-          <span class="cap">Input</span>
-          <span class="cap">Multi-Window</span>
-          <span class="cap">Sensors</span>
-          <span class="cap">Networking</span>
+          <span class="cap" aria-disabled="true">Input</span>
+          <span class="cap" aria-disabled="true">Multi-Window</span>
+          <span class="cap" aria-disabled="true">Sensors</span>
+          <span class="cap" aria-disabled="true">Networking</span>
         </div>
       </div>
     </section>
@@ -808,7 +947,7 @@
 
     <footer>
       <code class="install">npm i @flighthq/sdk</code>
-      <a href="https://github.com/flighthq/flight">github.com/flighthq/flight</a>
+      <p><a href="https://www.npmjs.com/package/@flighthq/sdk">npm</a> · <a href="https://github.com/flighthq/flight">source</a> · <a href="https://github.com/flighthq/flight/releases">releases</a> · <a href="https://github.com/flighthq/flight/blob/main/LICENSE">MIT license</a> · <a href="https://github.com/flighthq/flight/blob/main/CONTRIBUTING.md">contribute</a></p>
     </footer>
 
     <script type="module" src="/src/main.ts"></script>

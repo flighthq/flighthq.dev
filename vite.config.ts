@@ -6,4 +6,13 @@ import { defineConfig } from 'vite';
 // scripts/assemble.ts merges flight-reference's prebuilt bundle into dist/reference/ after this build.
 export default defineConfig({
   base: process.env.VITE_BASE ?? '/',
+  plugins: [
+    {
+      name: 'flight-site-metrics',
+      transformIndexHtml(html) {
+        const packageCount = process.env.FLIGHT_PACKAGE_COUNT ?? '150+';
+        return html.replaceAll('__FLIGHT_PACKAGE_COUNT__', packageCount);
+      },
+    },
+  ],
 });
