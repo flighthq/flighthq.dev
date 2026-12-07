@@ -3,13 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Flight — A TypeScript SDK built for and by AI agents</title>
-    <meta name="description" content="A modular TypeScript SDK for rendering, animation, physics, and platform APIs—built for and by coordinated AI coding agents, with human review and machine-enforced quality gates." />
-    <link rel="canonical" href="https://flighthq.ai/" />
+    <title>Flight — A modular SDK for interactive graphics and apps, in TypeScript and Rust</title>
+    <meta name="description" content="2D, 3D, physics, animation, media, and platform APIs in small, explicit packages. Use Flight from TypeScript or Rust, and import only what you need." />
+    <link rel="canonical" href="https://flighthq.dev/" />
     <meta property="og:title" content="Flight" />
-    <meta property="og:description" content="A modular TypeScript SDK built for and by coordinated AI coding agents." />
+    <meta property="og:description" content="A modular SDK for interactive graphics and apps, in TypeScript and Rust." />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://flighthq.ai/" />
+    <meta property="og:url" content="https://flighthq.dev/" />
     <!-- No og:image / twitter:image while the only card artwork is public/social-card.svg. X, Facebook,
          LinkedIn and Slack all reject SVG for these, and `summary_large_image` without a usable image
          renders NO card at all — strictly worse than the plain `summary` card below. Restoring the big
@@ -17,10 +17,22 @@
          and switch the card type back at the same time. -->
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="Flight" />
-    <meta name="twitter:description" content="A modular TypeScript SDK built for and by coordinated AI coding agents." />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Flight","description":"A modular TypeScript SDK built for and by coordinated AI coding agents.","codeRepository":"https://github.com/flighthq/flight","programmingLanguage":["TypeScript","Rust","Haxe"],"license":"https://opensource.org/licenses/MIT"}</script>
+    <meta name="twitter:description" content="A modular SDK for interactive graphics and apps, in TypeScript and Rust." />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Flight","description":"A modular SDK for interactive graphics and apps, in TypeScript and Rust.","url":"https://flighthq.dev/","codeRepository":"https://github.com/flighthq/flight","programmingLanguage":["TypeScript","Rust"],"license":"https://opensource.org/licenses/MIT"}</script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <style>
+      :root {
+        --bg: #0e0e0e;
+        --panel: rgba(20, 21, 24, 0.82);
+        --line: #2a2d33;
+        --heading: #f4f4f4;
+        --text: #b4bcc8;
+        --muted: #8b95a4;
+        --link: #7ab8ff;
+        --accent: #3d7fff;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+
       *,
       *::before,
       *::after {
@@ -29,65 +41,20 @@
         padding: 0;
       }
 
-      html,
+      /* The drifting particle field behind the content is rendered with Flight (see
+         src/background-particles.ts) onto a fixed canvas at z-index 0. */
       body {
-        min-height: 100%;
-        background: #0e0e0e;
-        color: #ccc;
-        font-family:
-          system-ui,
-          -apple-system,
-          sans-serif;
-        font-size: 13px;
+        position: relative;
+        min-height: 100vh;
+        padding: 96px 24px 56px;
+        overflow-x: hidden;
+        background: var(--bg);
+        color: var(--text);
+        font: 16px/1.6 system-ui, -apple-system, sans-serif;
         -webkit-font-smoothing: antialiased;
       }
 
-      /* The drifting particle field behind the content is rendered with Flight (see
-         src/background-particles.ts); the WebGL canvas is inserted as a fixed, full-bleed
-         background at z-index 0. */
-      body {
-        position: relative;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        min-height: 100vh;
-        padding: 64px 24px 48px;
-        gap: 48px;
-        overflow-x: hidden;
-      }
-
-      header,
-      section,
-      footer {
-        position: relative;
-        z-index: 2;
-        width: 100%;
-        max-width: 640px;
-      }
-
-      /* <main> wraps every content section, so it must not impose the 640px reading width above —
-         .wide sections opt up to 760px and would be clamped by it. Instead it repeats the body's own
-         column layout, which keeps the 48px rhythm between sections that body's flex gap used to
-         provide when they were its direct children. */
-      main {
-        position: relative;
-        z-index: 2;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 48px;
-        width: 100%;
-      }
-
-      /* The live-demo section runs a little wider so the full code lines fit without a scrollbar. */
-      .wide {
-        max-width: 760px;
-      }
-
-      /* Legibility scrim between the particle canvas (z-index 0) and the content (z-index 2): a soft
-         dark veil, strongest over the centred reading column and easing toward the edges so the bokeh
-         still glows at the periphery. It never fully clears, so the dim header/footer text stays
-         readable as bright motes drift behind it. Tune the alphas to trade legibility for vibrancy. */
+      /* Legibility scrim between the particle canvas and the content. */
       .scrim {
         position: fixed;
         inset: 0;
@@ -95,642 +62,183 @@
         pointer-events: none;
         background: radial-gradient(
           ellipse 85% 80% at 50% 50%,
-          rgba(14, 14, 14, 0.78) 0%,
-          rgba(14, 14, 14, 0.42) 68%,
-          rgba(14, 14, 14, 0.3) 100%
+          rgba(14, 14, 14, 0.84) 0%,
+          rgba(14, 14, 14, 0.6) 68%,
+          rgba(14, 14, 14, 0.4) 100%
         );
       }
 
-      header {
-        text-align: center;
+      header,
+      main,
+      footer {
+        position: relative;
+        z-index: 2;
+        max-width: 880px;
+        margin: 0 auto;
       }
 
-      h1 {
+      section { margin-top: 112px; }
+
+      a { color: var(--link); text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+
+      h2 {
+        color: var(--heading);
+        font-size: 28px;
+        font-weight: 650;
+        line-height: 1.25;
+        letter-spacing: -0.01em;
+        text-wrap: balance;
+      }
+
+      .lead { max-width: 620px; margin-top: 12px; }
+
+      .panel {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--panel);
+      }
+
+      /* ── Masthead ── */
+      header { text-align: center; }
+
+      .brand {
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 12px;
-        font-size: 40px;
+        gap: 10px;
+        color: var(--heading);
+        font-size: 24px;
         font-weight: 650;
-        letter-spacing: 0.04em;
-        color: #f4f4f4;
+        letter-spacing: 0.03em;
       }
 
-      /* Paper-plane logo mark, matching the favicon/app icon: a filled two-tone plane (lighter wing,
-         darker body) with the fold cut to the page background. Colours live on the SVG so the mark
-         reads as a logo rather than a thin line icon. */
-      h1 svg {
-        width: 0.92em;
-        height: 0.92em;
+      .brand svg { width: 26px; height: 26px; }
+
+      h1 {
+        max-width: 720px;
+        margin: 28px auto 0;
+        color: var(--heading);
+        font-size: 46px;
+        font-weight: 680;
+        line-height: 1.12;
+        letter-spacing: -0.02em;
+        text-wrap: balance;
       }
 
-      .tagline {
-        margin-top: 12px;
-        color: #97a0b0;
-        font-size: 15px;
+      header .lead { margin: 20px auto 0; font-size: 18px; text-wrap: pretty; }
+
+      .installs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        max-width: 640px;
+        margin: 36px auto 0;
+        text-align: left;
       }
 
-      .subtag {
-        margin-top: 7px;
-        color: #828d9c;
-        font-family: ui-monospace, monospace;
-        font-size: 11px;
-        letter-spacing: 0.06em;
-      }
-
-      .renderers {
-        margin-top: 18px;
-        display: flex;
-        gap: 6px;
-        justify-content: center;
-        flex-wrap: wrap;
-      }
-
-      .actions {
-        display: flex;
-        justify-content: center;
-        flex-wrap: wrap;
-        gap: 9px;
-        margin-top: 22px;
-      }
-
-      .button {
-        padding: 9px 15px;
-        border: 1px solid #33445f;
-        border-radius: 8px;
-        color: #cfe1ff;
-        background: rgba(61, 127, 255, 0.12);
-        text-decoration: none;
-        font-weight: 600;
-      }
-
-      .button.primary { background: #3d7fff; border-color: #3d7fff; color: white; }
-      .button:hover, .button:focus-visible { border-color: #7ab8ff; outline: none; }
-
-      .quickstart { padding: 22px 24px; }
-      .quickstart p, .story-copy { color: #8b93a3; line-height: 1.6; }
+      .install { padding: 12px 16px; }
+      .install-language { color: var(--muted); font-size: 13px; }
       .command {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 16px;
-        margin-top: 14px;
-        padding: 11px 13px;
-        border: 1px solid #2b3039;
-        border-radius: 8px;
-        background: #111318;
-        color: #cfe1ff;
-        font-family: ui-monospace, monospace;
+        gap: 12px;
+        color: #dbe8fb;
+        font: 14px/1.6 var(--mono);
       }
-      .copy { border: 0; background: none; color: #7ab8ff; cursor: pointer; font: inherit; }
-      .pipeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 18px; }
-      .pipeline-step { position: relative; padding: 14px 10px; text-align: center; }
-      .pipeline-step strong { display: block; color: #cfe1ff; font-size: 12px; }
-      .pipeline-step span { display: block; margin-top: 5px; color: #79828f; font-size: 10.5px; line-height: 1.4; }
-      .pipeline-step:not(:last-child)::after { content: '→'; position: absolute; right: -8px; top: 22px; color: #4f73a8; z-index: 2; }
-      .story-links { margin-top: 14px; }
-      .story-links a { color: #7ab8ff; text-decoration: none; }
-      .trust-note { margin-top: 13px; text-align: center; color: #657080; font-size: 11px; }
-      .trust-note a { color: #7d91ae; }
-      /* Capabilities that ship but have no example page yet. Marked with a data attribute, not
-         aria-disabled: these are plain <span>s with no widget role, and aria-disabled on a roleless
-         element is not something assistive tech acts on. The dashed border carries the meaning
-         visually; the caption in .cap-heading carries it in text. */
-      .cap[data-no-example] { opacity: .62; border-style: dashed; cursor: default; }
+      .command code { font: inherit; white-space: nowrap; }
+      .copy { border: 0; background: none; color: var(--link); font: 13px system-ui, sans-serif; cursor: pointer; }
+
+      .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; }
+      .button {
+        padding: 10px 20px;
+        border: 1px solid #3a4a63;
+        border-radius: 8px;
+        color: #dbe8fb;
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .button.primary { border-color: #2f6fec; background: #2f6fec; color: #fff; }
+      .button:hover { border-color: var(--link); text-decoration: none; }
+
+      /* ── Code ── */
+      pre { color: #c4ccd6; font: 13px/1.65 var(--mono); white-space: pre; }
+      .cm { color: #8190a0; }
+      .fn { color: #7ab8ff; }
+      .k { color: #a9b4d0; }
+      .s { color: #8fce9b; }
+      .n { color: #d6b07a; }
+
+      /* ── Live demo ── */
+      .demo { margin-top: 72px; }
+      .demo-grid { display: grid; grid-template-columns: minmax(0, 1fr) 332px; overflow: hidden; }
+      .demo-code { min-width: 0; padding: 18px 20px; border-right: 1px solid var(--line); }
+      .demo-code pre { min-height: 450px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #2c3340 transparent; }
+      .demo-tabs { display: flex; gap: 4px; margin-bottom: 16px; }
+      .demo-tab {
+        padding: 5px 12px;
+        border: 0;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--muted);
+        font: 14px system-ui, sans-serif;
+        cursor: pointer;
+      }
+      .demo-tab:hover { color: var(--heading); }
+      .demo-tab.is-active { background: rgba(61, 127, 255, 0.18); color: #dbe8fb; }
+      .demo-stage { position: relative; display: flex; align-items: center; justify-content: center; padding: 16px; }
+      .demo-stage canvas { max-width: 100%; height: auto !important; }
+      .demo-stat { position: absolute; right: 14px; bottom: 10px; display: none; color: var(--muted); font-size: 12px; }
+      .demo-note { margin-top: 14px; color: var(--muted); font-size: 14px; text-align: center; }
 
       /* The live demo is lazy-loaded (see src/main.ts). If its chunk never arrives, say so rather than
          leaving an empty panel that reads as a rendering bug. */
       .demo-unavailable .demo-stage::after {
-        content: 'Live demo unavailable — the example code is shown alongside.';
-        margin: auto;
-        padding: 0 24px;
-        color: #79828f;
-        font-size: 11.5px;
-        text-align: center;
+        content: 'The live demo could not load.';
+        color: var(--muted);
+        font-size: 14px;
       }
 
-      /* Narrow-screen overrides for the rules ABOVE this point only. A media query carries no extra
-         specificity, so one placed above the rule it targets simply loses the cascade — .size-row and
-         .demo-code pre were overridden here and then re-declared later at full width, and the mobile
-         layout never applied. Each breakpoint override now sits after the base rule it overrides. */
-      @media (max-width: 560px) {
-        body { padding: 42px 16px 36px; gap: 38px; }
+      /* ── TypeScript and Rust ── */
+      .languages { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 28px; }
+      .language { min-width: 0; padding: 18px 20px; }
+      .language h3 { margin-bottom: 12px; color: var(--heading); font-size: 15px; }
+      .language pre { overflow-x: auto; scrollbar-width: thin; scrollbar-color: #2c3340 transparent; }
+      .after { max-width: 680px; margin-top: 20px; }
+
+      /* ── Bundle size ── */
+      .sizes { margin-top: 28px; }
+      .size-row { display: grid; grid-template-columns: 190px 1fr 64px; align-items: center; gap: 16px; margin-top: 12px; font-size: 15px; }
+      .track { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.06); overflow: hidden; }
+      .fill { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
+      .kb { color: #dbe8fb; text-align: right; font-variant-numeric: tabular-nums; }
+      .size-note { margin-top: 16px; color: var(--muted); font-size: 14px; }
+
+      /* ── Reasons ── */
+      .reasons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 28px; }
+      .reasons h3 { margin-bottom: 6px; color: var(--heading); font-size: 16px; }
+      .reasons p { font-size: 15px; }
+
+      footer { margin-top: 112px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 14px; }
+      footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; }
+      footer a { color: var(--muted); }
+
+      @media (max-width: 760px) {
+        body { padding: 56px 16px 40px; }
         h1 { font-size: 34px; }
-        .pipeline { grid-template-columns: 1fr; }
-        .pipeline-step:not(:last-child)::after { content: '↓'; top: auto; right: 50%; bottom: -12px; }
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        *, *::before, *::after {
-          scroll-behavior: auto !important;
-          transition-duration: 0.01ms !important;
-          animation-duration: 0.01ms !important;
-          animation-iteration-count: 1 !important;
-        }
-      }
-
-      .renderer {
-        padding: 3px 11px;
-        border: 1px solid rgba(255, 255, 255, 0.09);
-        border-radius: 999px;
-        color: #97a0b0;
-        font-size: 11px;
-        font-family: ui-monospace, monospace;
-        letter-spacing: 0.04em;
-      }
-
-      /* Section eyebrow heading shared across the lower sections. */
-      .eyebrow {
-        margin-bottom: 14px;
-        color: #79828f;
-        font-size: 11px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.14em;
-        text-align: center;
-      }
-
-      /* The shared translucent panel used by the demo, size, and tool cards. */
-      .panel {
-        background: rgba(22, 22, 22, 0.72);
-        backdrop-filter: blur(8px);
-        border: 1px solid #252525;
-        border-radius: 12px;
-      }
-
-      /* ── Live code → render demo ─────────────────────────────────────────── */
-      .demo-grid {
-        display: grid;
-        grid-template-columns: 1fr 300px;
-        gap: 0;
-        overflow: hidden;
-      }
-
-      .demo-code {
-        padding: 18px 20px;
-        overflow-x: auto;
-        border-right: 1px solid #252525;
-        scrollbar-width: thin;
-        scrollbar-color: #2c3340 transparent;
-      }
-
-      .demo-code::-webkit-scrollbar {
-        height: 7px;
-      }
-
-      .demo-code::-webkit-scrollbar-thumb {
-        background: #2c3340;
-        border-radius: 4px;
-      }
-
-      .demo-code::-webkit-scrollbar-track {
-        background: transparent;
-      }
-
-      .demo-code pre {
-        margin: 0;
-        font-family: ui-monospace, monospace;
-        font-size: 11.5px;
-        line-height: 1.65;
-        color: #c4ccd6;
-        white-space: pre;
-      }
-
-      .demo-code .cm {
-        color: #5b6b7a;
-      }
-
-      .demo-code .fn {
-        color: #7ab8ff;
-      }
-
-      .demo-code .k {
-        color: #9aa6c4;
-      }
-
-      .demo-code .s {
-        color: #8fce9b;
-      }
-
-      .demo-code .n {
-        color: #d6b07a;
-      }
-
-      /* Wrapping flex rather than a fixed 4-column grid: there are seven tabs, and a `repeat(4, 1fr)`
-         grid lays them out 4 + 3 with a visible hole in the fourth cell of the second row. With a 25%
-         basis four still fit per row, but the three that wrap stretch to fill the width instead. */
-      .demo-tabs {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 4px;
-        margin-bottom: 14px;
-      }
-
-      .demo-tab {
-        flex: 1 1 calc(25% - 9px);
-        padding: 4px 9px;
-        border: 1px solid transparent;
-        border-radius: 7px;
-        background: transparent;
-        color: #79828f;
-        font-family: ui-monospace, monospace;
-        font-size: 11.5px;
-        cursor: pointer;
-        transition:
-          color 0.14s,
-          background 0.14s,
-          border-color 0.14s;
-      }
-
-      .demo-tab:hover {
-        color: #aab3c0;
-      }
-
-      .demo-tab.is-active {
-        color: #cfe1ff;
-        background: rgba(61, 127, 255, 0.12);
-        border-color: rgba(61, 127, 255, 0.35);
-      }
-
-      .demo-code pre {
-        min-height: 318px;
-      }
-
-      .demo-stage {
-        position: relative;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 16px;
-        background:
-          radial-gradient(ellipse 70% 70% at 50% 50%, rgba(61, 127, 255, 0.08), transparent 70%),
-          repeating-linear-gradient(0deg, transparent 0 13px, rgba(255, 255, 255, 0.02) 13px 14px),
-          repeating-linear-gradient(90deg, transparent 0 13px, rgba(255, 255, 255, 0.02) 13px 14px);
-      }
-
-      .demo-stage canvas {
-        max-width: 100%;
-        height: auto;
-      }
-
-      .demo-stat {
-        position: absolute;
-        right: 10px;
-        bottom: 8px;
-        display: none;
-        padding: 2px 7px;
-        border-radius: 6px;
-        background: rgba(14, 14, 14, 0.55);
-        color: #9fd0ff;
-        font-family: ui-monospace, monospace;
-        font-size: 10px;
-        letter-spacing: 0.02em;
-      }
-
-      .demo-note {
-        margin-top: 12px;
-        text-align: center;
-        color: #79828f;
-        font-size: 11.5px;
-        line-height: 1.5;
-      }
-
-      .demo-note a {
-        color: #7ab8ff;
-        text-decoration: none;
-      }
-
-      @media (max-width: 560px) {
-        .demo-grid {
-          grid-template-columns: 1fr;
-        }
-        .demo-tabs {
-          flex-wrap: nowrap;
-          overflow-x: auto;
-          padding-bottom: 5px;
-        }
-        /* Horizontal scroller on a phone: tabs keep their natural width instead of being squeezed
-           toward the 25% basis they use when they wrap. */
-        .demo-tab {
-          flex: 0 0 auto;
-        }
-        .demo-code pre {
-          min-height: 250px;
-        }
-        .demo-code {
-          border-right: none;
-          border-bottom: 1px solid #252525;
-        }
-      }
-
-      /* ── Tool cards ──────────────────────────────────────────────────────── */
-      .tools {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 12px;
-      }
-
-      @media (max-width: 560px) {
-        .tools {
-          grid-template-columns: 1fr;
-        }
-      }
-
-      .tool {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 8px;
-        padding: 26px 24px 24px;
-        text-align: center;
-        background: rgba(22, 22, 22, 0.72);
-        backdrop-filter: blur(8px);
-        border: 1px solid #252525;
-        border-radius: 12px;
-        color: inherit;
-        text-decoration: none;
-        transition:
-          background 0.14s,
-          border-color 0.14s,
-          transform 0.14s;
-      }
-
-      .tool:hover {
-        background: rgba(26, 39, 64, 0.78);
-        border-color: #3d7fff;
-        transform: translateY(-2px);
-      }
-
-      .tool-name {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 9px;
-        font-size: 17px;
-        font-weight: 600;
-        color: #7ab8ff;
-      }
-
-      .tool-name svg {
-        width: 18px;
-        height: 18px;
-        stroke: currentColor;
-        fill: none;
-        stroke-width: 1.6;
-        opacity: 0.85;
-      }
-
-      .tool-desc {
-        max-width: 400px;
-        color: #8b93a3;
-        line-height: 1.5;
-      }
-
-      .showcase .tool {
-        padding: 30px 28px;
-        background: linear-gradient(135deg, rgba(26, 39, 64, 0.86), rgba(22, 22, 22, 0.76));
-        border-color: #33445f;
-      }
-
-      .showcase .tool-name { font-size: 19px; }
-      .showcase .tool-desc { font-size: 13px; }
-      .provenance {
-        margin-top: 12px;
-        padding: 13px 16px;
-        border-left: 2px solid #3d7fff;
-        color: #7f8998;
-        font-size: 11.5px;
-        line-height: 1.55;
-      }
-      .provenance strong { color: #aebdd1; }
-      .provenance a { color: #7ab8ff; text-decoration: none; }
-
-      .final-cta { padding: 26px 24px; text-align: center; }
-      .final-cta h2 { color: #d8e6fa; font-size: 18px; }
-      .final-cta p { margin-top: 8px; color: #8b93a3; line-height: 1.5; }
-
-      /* ── Capability grid ─────────────────────────────────────────────────── */
-      .grid {
-        display: grid;
-        gap: 8px;
-      }
-
-      .grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-
-      @media (max-width: 420px) {
-        .grid-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      }
-
-      .cap {
-        padding: 12px 14px;
-        background: rgba(22, 22, 22, 0.55);
-        border: 1px solid #222;
-        border-radius: 9px;
-        color: #aab3c0;
-        font-size: 12.5px;
-        text-decoration: none;
-        transition:
-          color 0.14s,
-          border-color 0.14s,
-          background 0.14s;
-      }
-
-      .cap:hover {
-        color: #cfe1ff;
-        border-color: #3d7fff;
-        background: rgba(26, 39, 64, 0.6);
-      }
-
-      .cap-group + .cap-group {
-        margin-top: 14px;
-      }
-
-      .cap-heading {
-        margin-bottom: 8px;
-        color: #5e6878;
-        font-size: 10.5px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.12em;
-      }
-
-      /* ── Bundle-size story ───────────────────────────────────────────────── */
-      .size {
-        padding: 22px 24px 24px;
-      }
-
-      .size-lead {
-        margin-bottom: 18px;
-        text-align: center;
-        color: #8b93a3;
-        line-height: 1.6;
-      }
-
-      .size-lead strong {
-        color: #cfe1ff;
-        font-weight: 600;
-      }
-
-      .size-row {
-        display: grid;
-        grid-template-columns: 150px 1fr 56px;
-        align-items: center;
-        gap: 12px;
-        margin-top: 10px;
-      }
-
-      /* Tighten the label and figure columns so the bar keeps usable width on a phone. */
-      @media (max-width: 560px) {
-        .size-row {
-          grid-template-columns: 112px 1fr 50px;
-          gap: 8px;
-        }
-      }
-
-      .size-row .label {
-        color: #aab3c0;
-        font-size: 12px;
-      }
-
-      .size-row .track {
-        height: 8px;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.05);
-        overflow: hidden;
-      }
-
-      .size-row .fill {
-        height: 100%;
-        border-radius: 999px;
-        background: linear-gradient(90deg, #3d7fff, #7ab8ff);
-      }
-
-      .size-row .kb {
-        text-align: right;
-        color: #7ab8ff;
-        font-family: ui-monospace, monospace;
-        font-size: 12px;
-      }
-
-      .size-note {
-        margin-top: 16px;
-        color: #5e6878;
-        font-size: 11px;
-        text-align: center;
-      }
-
-      .size-note code {
-        font-family: ui-monospace, monospace;
-        color: #79828f;
-      }
-
-      /* ── Principles ──────────────────────────────────────────────────────── */
-      /* Two columns at full width, so the four claims settle into a clean 2×2 instead of 3-plus-orphan;
-         collapses to one column on narrow screens. */
-      .principles {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-        gap: 14px;
-      }
-
-      .principle {
-        padding: 16px 18px;
-        background: rgba(22, 22, 22, 0.55);
-        border: 1px solid #222;
-        border-radius: 10px;
-      }
-
-      .principle h3 {
-        margin-bottom: 6px;
-        color: #7ab8ff;
-        font-size: 13px;
-        font-weight: 600;
-      }
-
-      .principle p {
-        color: #8b93a3;
-        font-size: 12.5px;
-        line-height: 1.55;
-      }
-
-      /* ── Engineering stats ──────────────────────────────────────────────── */
-      .stats {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
-      }
-
-      @media (max-width: 420px) {
-        .stats { grid-template-columns: 1fr; }
-      }
-
-      .stat {
-        padding: 18px 16px;
-        background: rgba(22, 22, 22, 0.55);
-        border: 1px solid #222;
-        border-radius: 10px;
-        text-align: center;
-      }
-
-      .stat-number {
-        display: block;
-        color: #7ab8ff;
-        font-size: 22px;
-        font-weight: 700;
-        font-family: ui-monospace, monospace;
-        letter-spacing: -0.02em;
-      }
-
-      /* The SDK version the figure beside it was measured from, carried inside .stat-number so the
-         number and the version it belongs to read as one fact. Only the measured stats carry it.
-         The colour is the logo's darker body tone against .stat-number's lighter wing tone, so the
-         pair echoes the two-tone mark instead of inventing a third blue: dimming the wing colour with
-         opacity blends it toward the panel and lands on #5d8abd — s42%, well outside the s76–100%
-         the rest of the palette holds, which reads as a washed-out grey-blue rather than as Flight. */
-      .stat-version {
-        color: #548ee8;
-        font-size: 13px;
-        font-weight: 600;
-        letter-spacing: 0;
-      }
-
-      .stat-label {
-        display: block;
-        margin-top: 5px;
-        color: #8b93a3;
-        font-size: 11.5px;
-        line-height: 1.45;
-      }
-
-      /* ── Footer ──────────────────────────────────────────────────────────── */
-      footer {
-        text-align: center;
-        color: #4c5563;
-        font-size: 11px;
-        font-family: ui-monospace, monospace;
-        letter-spacing: 0.03em;
-      }
-
-      .install {
-        display: block;
-        margin-bottom: 14px;
-        padding: 8px 18px;
-        background: rgba(22, 22, 22, 0.55);
-        border: 1px solid #252525;
-        border-radius: 8px;
-        color: #79828f;
-        font-size: 12px;
-        letter-spacing: 0.03em;
-      }
-
-      footer a {
-        color: #5e6878;
-        text-decoration: none;
-      }
-
-      footer a:hover {
-        color: #7ab8ff;
+        h2 { font-size: 24px; }
+        section { margin-top: 80px; }
+        .demo { margin-top: 56px; }
+        .installs, .languages, .reasons { grid-template-columns: minmax(0, 1fr); }
+        .reasons { gap: 24px; }
+        .demo-grid { grid-template-columns: minmax(0, 1fr); }
+        /* The picture first on a phone: it is what the tabs visibly change. */
+        .demo-stage { order: -1; min-height: 222px; border-bottom: 1px solid var(--line); }
+        .demo-code { border-right: 0; }
+        .demo-code pre { min-height: 0; }
+        .size-row { grid-template-columns: 138px 1fr 58px; gap: 10px; font-size: 14px; }
       }
     </style>
   </head>
@@ -738,7 +246,7 @@
     <div class="scrim"></div>
 
     <header>
-      <h1>
+      <div class="brand">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <mask id="plane-fold">
             <rect width="24" height="24" fill="white" />
@@ -750,310 +258,120 @@
           </g>
         </svg>
         Flight
-      </h1>
-      <p class="tagline">A TypeScript SDK built for—and by—AI coding agents</p>
-      <!-- Both figures are substituted at build time from the @flighthq/sdk actually installed here
-           (see the flight-site-metrics plugin in vite.config.ts), so the count and the version it
-           describes can never disagree with each other or drift out of date. -->
-      <p class="subtag">__FLIGHT_PACKAGE_COUNT__ packages (__FLIGHT_SDK_VERSION__) · tree-shakable · side-effect free</p>
-      <div class="renderers">
-        <span class="renderer">2D</span>
-        <span class="renderer">3D</span>
-        <span class="renderer">Physics</span>
-        <span class="renderer">Animation</span>
-        <span class="renderer">Platform</span>
+      </div>
+      <h1>Build interactive graphics and apps in TypeScript or Rust</h1>
+      <p class="lead">Flight is a modular SDK for 2D, 3D, physics, animation, media, and platform APIs. Use one piece or all of it, and ship only what you import.</p>
+      <div class="installs">
+        <div class="panel install">
+          <div class="install-language">TypeScript</div>
+          <div class="command"><code id="install-npm">npm i @flighthq/sdk</code><button class="copy" type="button" data-copy="install-npm" aria-label="Copy the npm command">Copy</button></div>
+        </div>
+        <div class="panel install">
+          <div class="install-language">Rust</div>
+          <div class="command"><code id="install-cargo">cargo add flight-sdk</code><button class="copy" type="button" data-copy="install-cargo" aria-label="Copy the cargo command">Copy</button></div>
+        </div>
       </div>
       <nav class="actions" aria-label="Get started">
-        <a class="button primary" href="https://ports.flighthq.ai">See Flight in action</a>
-        <a class="button" href="/examples/">Browse API examples</a>
-        <a class="button" href="https://github.com/flighthq/flight">GitHub</a>
+        <a class="button primary" href="/examples/">Browse examples</a>
+        <a class="button" href="https://github.com/flighthq/flight">View on GitHub</a>
       </nav>
     </header>
 
-    <!-- Everything between the masthead and the footer is the page's main content. It was previously
-         only the closing call-to-action, which meant "skip to main content" and landmark navigation
-         both landed on three lines of buttons with the whole page above them. -->
     <main>
-    <section id="quick-start" aria-labelledby="quick-start-title">
-      <h2 class="eyebrow" id="quick-start-title">Start with one package—or the complete SDK</h2>
-      <div class="panel quickstart">
-        <p>Install Flight, import only the capabilities you need, and let your bundler remove the rest.</p>
-        <div class="command"><code id="install-command">npm i @flighthq/sdk</code><button class="copy" type="button" data-copy="install-command">Copy</button></div>
-        <div class="story-links"><a href="/examples/">Browse focused API examples →</a></div>
-      </div>
-    </section>
-
-    <!-- Live code → render: the page dogfoods Flight, and the snippet is the actual render path. -->
-    <section class="wide" aria-label="Live example" data-live-demo>
-      <div class="panel demo-grid">
-        <div class="demo-code">
-          <div class="demo-tabs" role="tablist" aria-label="Live examples">
-            <button class="demo-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="demo-source demo-stage" data-demo="shapes">Shapes</button>
-            <button class="demo-tab" type="button" role="tab" aria-selected="false" aria-controls="demo-source demo-stage" tabindex="-1" data-demo="tween">Tweens</button>
-            <button class="demo-tab" type="button" role="tab" aria-selected="false" aria-controls="demo-source demo-stage" tabindex="-1" data-demo="group">Scene</button>
-            <button class="demo-tab" type="button" role="tab" aria-selected="false" aria-controls="demo-source demo-stage" tabindex="-1" data-demo="3d">3D</button>
-            <button class="demo-tab" type="button" role="tab" aria-selected="false" aria-controls="demo-source demo-stage" tabindex="-1" data-demo="physics">Physics</button>
-            <button class="demo-tab" type="button" role="tab" aria-selected="false" aria-controls="demo-source demo-stage" tabindex="-1" data-demo="batch">Batching</button>
-            <button class="demo-tab" type="button" role="tab" aria-selected="false" aria-controls="demo-source demo-stage" tabindex="-1" data-demo="particles">Particles</button>
+      <section class="demo" aria-label="Live example" data-live-demo>
+        <div class="panel demo-grid">
+          <div class="demo-code">
+            <div class="demo-tabs" role="tablist" aria-label="Live examples">
+              <button class="demo-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="demo-source demo-stage" data-demo="3d">3D</button>
+              <button class="demo-tab" type="button" role="tab" aria-selected="false" aria-controls="demo-source demo-stage" tabindex="-1" data-demo="physics">Physics</button>
+              <button class="demo-tab" type="button" role="tab" aria-selected="false" aria-controls="demo-source demo-stage" tabindex="-1" data-demo="particles">Particles</button>
+              <button class="demo-tab" type="button" role="tab" aria-selected="false" aria-controls="demo-source demo-stage" tabindex="-1" data-demo="shapes">Shapes</button>
+            </div>
+            <!-- The tabpanel is the CODE, not the canvas: selecting a tab swaps both, but the canvas is
+                 opaque to assistive tech while the snippet can be read. tabindex="0" so it is reachable
+                 and scrollable by keyboard. -->
+            <pre id="demo-source" role="tabpanel" tabindex="0" aria-label="Example source"></pre>
           </div>
-          <!-- The tabpanel is the CODE, not the canvas: selecting a tab swaps both, but the canvas is
-               opaque to assistive tech while the snippet is the content a screen-reader user can
-               actually read. tabindex="0" so it is reachable and scrollable by keyboard; the tabs'
-               aria-controls names both regions, since both are what the tab switches. -->
-          <pre id="demo-source" role="tabpanel" tabindex="0" aria-label="Example source"></pre>
+          <div class="demo-stage" id="demo-stage" role="region" aria-label="Rendered output">
+            <span class="demo-stat" id="demo-stat"></span>
+          </div>
         </div>
-        <div class="demo-stage" id="demo-stage" role="region" aria-label="Rendered output">
-          <span class="demo-stat" id="demo-stat"></span>
-        </div>
-      </div>
-      <p class="demo-note">
-        Rendered live with Flight. The same scene runs on
-        <a href="/examples/">every backend</a> — Canvas, DOM, WebGL, WebGPU — through one API.
-      </p>
-    </section>
+        <p class="demo-note">Running live in your browser. For full games and 3D scenes, see the <a href="https://ports.flighthq.ai">ports gallery</a>.</p>
+      </section>
 
-    <section class="wide showcase" aria-labelledby="showcase-title">
-      <h2 class="eyebrow" id="showcase-title">See Flight in action</h2>
-      <a class="tool" href="https://ports.flighthq.ai">
-        <div class="tool-name">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="2" y="4" width="20" height="16" rx="2" />
-            <line x1="12" y1="4" x2="12" y2="20" />
-          </svg>
-          Explore full scenes and playable demos
-        </div>
-        <p class="tool-desc">See Flight recreations of OpenFL, Starling, and AwayJS applications—including games and complete 3D scenes—running across Flight’s renderers.</p>
-      </a>
-      <p class="provenance"><strong>Original implementation, explicit provenance.</strong> Flight is MIT-licensed original work developed by Joshua Granick in collaboration with coding agents. The Ports gallery recreates applications against Flight APIs; it does not embed the original frameworks. Agent work is governed by repository rules that prohibit incorporating third-party implementations. <a href="https://github.com/flighthq/flight/blob/main/AGENTS.md#license-provenance">Read the provenance policy →</a></p>
-    </section>
+      <section aria-labelledby="languages-title">
+        <h2 id="languages-title">The same API in both languages</h2>
+        <p class="lead">Functions, types, and packages share their names across TypeScript and Rust, so what you learn in one carries over to the other.</p>
+        <!-- The Rust snippet is compiled against the published flight-sdk crate before it is changed here;
+             keep the two in step with each other and with the released API. -->
+        <div class="languages">
+          <div class="panel language">
+            <h3>TypeScript</h3>
+<pre tabindex="0" aria-label="TypeScript example"><span class="k">const</span> root = <span class="fn">createDisplayObject</span>();
 
-    <section aria-labelledby="agents-title">
-      <h2 class="eyebrow" id="agents-title">Built by agents. Governed like production software.</h2>
-      <p class="story-copy">Flight is developed by a coordinated fleet of coding agents running through Quimby, purpose-built orchestration infrastructure that provisions isolated workspaces across local and remote hosts, routes work between agents, and keeps every merge under human control.</p>
-      <div class="principles" style="margin-top: 16px">
-        <div class="principle"><h3>Coordinated development</h3><p>Agents work concurrently in isolated workspaces across local and remote hosts.</p></div>
-        <div class="principle"><h3>Human-gated delivery</h3><p>Quimby routes every change through review before it can enter the codebase.</p></div>
-        <div class="principle"><h3>Machine-enforced quality</h3><p>Human and agent contributions clear the same tests, coverage, architecture, packaging, and bundle-size gates.</p></div>
-        <div class="principle"><h3>Explicit by design</h3><p>Bounded packages, plain data, descriptive symbols, and deterministic output make the system legible to people and machines.</p></div>
-      </div>
-      <div class="pipeline" role="list" aria-label="Delivery pipeline">
-        <div class="panel pipeline-step" role="listitem"><strong>Agent workspace</strong><span>isolated execution</span></div>
-        <div class="panel pipeline-step" role="listitem"><strong>Verification</strong><span>tests · mutation · coverage</span></div>
-        <div class="panel pipeline-step" role="listitem"><strong>Quality gates</strong><span>API · boundaries · packaging · size</span></div>
-        <div class="panel pipeline-step" role="listitem"><strong>Human review</strong><span>approval before merge</span></div>
-      </div>
-    </section>
+<span class="k">const</span> dot = <span class="fn">createShape</span>();
+<span class="fn">appendShapeBeginFill</span>(dot, <span class="n">0x7ab8ffff</span>);
+<span class="fn">appendShapeCircle</span>(dot, 208, 70, 40);
+<span class="fn">appendShapeEndFill</span>(dot);
 
-    <!-- Principles: the "why", paired with the demo above — here's the explicit code, here's why. -->
-    <section aria-label="Principles">
-      <h2 class="eyebrow">Designed to be read and written by machines</h2>
-      <div class="principles">
-        <div class="principle">
-          <h3>Explicit, not magic</h3>
-          <p>
-            Simulation, rendering, and resource passes are all invoked by name. No hidden state, no eager side effects on
-            import.
-          </p>
-        </div>
-        <div class="principle">
-          <h3>Plain data</h3>
-          <p>
-            Colors are packed integers, physics bodies are descriptors, transforms write to out-params. Free functions over
-            deep class hierarchies.
-          </p>
-        </div>
-        <div class="principle">
-          <h3>Self-identifying names</h3>
-          <p>
-            Every exported name carries the full type it operates on, so a symbol leads straight to its domain —
-            grepable by design.
-          </p>
-        </div>
-        <div class="principle">
-          <h3>Bounded &amp; owned</h3>
-          <p>
-            Tree-shakable packages with explicit ownership and clear contracts — import one in isolation and understand
-            it in full.
-          </p>
-        </div>
-      </div>
-    </section>
+<span class="fn">addNodeChild</span>(root, dot);</pre>
+          </div>
+          <div class="panel language">
+            <h3>Rust</h3>
+<pre tabindex="0" aria-label="Rust example"><span class="k">let</span> root: NodeRef = <span class="fn">create_display_object</span>();
 
-    <!-- Bundle-size story. The KB labels and bar widths are filled at build time by src/size-figures.ts
-         from tests/size/size.baseline.json (via each row's data-size key); the static values are fallbacks. -->
-    <section aria-label="Bundle size">
-      <h2 class="eyebrow">Everything available. Only what's needed.</h2>
-      <div class="panel size">
-        <p class="size-lead">
-          Every package is <strong>tree-shakable</strong> and side-effect-free, so a build ships only what it uses — a
-          shape and a renderer, not an entire engine.
-        </p>
-        <div class="size-row" data-size="bitmap:canvas">
-          <span class="label">Bitmap · Canvas</span>
-          <span class="track"><span class="fill" style="width: 13%"></span></span>
-          <span class="kb">3.6 KB</span>
-        </div>
-        <div class="size-row" data-size="bitmap:webgpu">
-          <span class="label">Bitmap · WebGPU</span>
-          <span class="track"><span class="fill" style="width: 28%"></span></span>
-          <span class="kb">7.8 KB</span>
-        </div>
-        <div class="size-row" data-size="particles:webgl">
-          <span class="label">Particles · WebGL</span>
-          <span class="track"><span class="fill" style="width: 41%"></span></span>
-          <span class="kb">11.2 KB</span>
-        </div>
-        <div class="size-row" data-size="platformer:webgl">
-          <span class="label">Platformer · WebGL</span>
-          <span class="track"><span class="fill" style="width: 91%"></span></span>
-          <span class="kb">24.8 KB</span>
-        </div>
-        <div class="size-row" data-size="platformer:webgpu">
-          <span class="label">Platformer · WebGPU</span>
-          <span class="track"><span class="fill" style="width: 100%"></span></span>
-          <span class="kb">27.2 KB</span>
-        </div>
-        <p class="size-note">gzipped · measured from the project's size baseline</p>
-      </div>
-    </section>
+<span class="k">let</span> dot = <span class="fn">create_shape</span>();
+<span class="fn">append_shape_begin_fill</span>(&amp;dot, <span class="n">0x7ab8ffff</span>, None);
+<span class="fn">append_shape_circle</span>(&amp;dot, 208.0, 70.0, 40.0);
+<span class="fn">append_shape_end_fill</span>(&amp;dot);
 
-    <section aria-label="Engineering">
-      <h2 class="eyebrow">Built to ship at scale</h2>
-      <div class="stats">
-        <!-- "independently versioned packages" was a monorepo-wide count this repo cannot see, and it
-             drifted. The label now describes what the substituted number actually measures: the
-             packages @flighthq/sdk re-exports, at the version this build resolved. -->
-        <div class="stat">
-          <span class="stat-number">__FLIGHT_PACKAGE_COUNT__ <span class="stat-version">(__FLIGHT_SDK_VERSION__)</span></span>
-          <span class="stat-label">independently versioned packages</span>
+<span class="k">let</span> dot: NodeRef = dot;
+<span class="fn">add_node_child</span>(&amp;root, &amp;dot);</pre>
+          </div>
         </div>
-        <!-- Counted at build time from the .test.ts files the @flighthq packages publish, so this is
-             a figure anyone can reproduce by installing the SDK. See scripts/count-sdk-tests.ts. -->
-        <div class="stat">
-          <span class="stat-number">__FLIGHT_TEST_COUNT__ <span class="stat-version">(__FLIGHT_SDK_VERSION__)</span></span>
-          <span class="stat-label">unit tests shipped in the packages</span>
-        </div>
-        <div class="stat">
-          <span class="stat-number">90%+</span>
-          <span class="stat-label">test coverage</span>
-        </div>
-        <div class="stat">
-          <span class="stat-number">3</span>
-          <span class="stat-label">languages from one TypeScript source</span>
-        </div>
-      </div>
-      <p class="trust-note">Backed by mutation analysis and machine-enforced gates. <a href="https://github.com/flighthq/flight/actions">Inspect the CI runs on GitHub.</a></p>
-    </section>
+        <p class="after">In the browser, TypeScript renders with Canvas, DOM, WebGL, or WebGPU. Rust renders natively with OpenGL or wgpu, in a winit or SDL window.</p>
+      </section>
 
-    <section aria-labelledby="languages-title">
-      <h2 class="eyebrow" id="languages-title">One source. Three languages.</h2>
-      <div class="panel quickstart">
-        <p class="story-copy">Flight’s Rust and Haxe ports are mechanically generated from TypeScript through a normalized intermediate representation. Deterministic emission keeps the APIs synchronized without maintaining three implementations by hand.</p>
-        <div class="pipeline" role="list" aria-label="Source transpilation pipeline">
-          <div class="panel pipeline-step" role="listitem"><strong>TypeScript</strong><span>canonical source</span></div>
-          <div class="panel pipeline-step" role="listitem"><strong>AST</strong><span>parsed structure</span></div>
-          <div class="panel pipeline-step" role="listitem"><strong>Normalized IR</strong><span>portable semantics</span></div>
-          <div class="panel pipeline-step" role="listitem"><strong>Rust · Haxe</strong><span>deterministic output</span></div>
+      <!-- KB labels and bar widths are filled by src/size-figures.ts from src/size.baseline.json, via each
+           row's data-size key; the static values are fallbacks. -->
+      <section aria-labelledby="size-title">
+        <h2 id="size-title">Ship only what you use</h2>
+        <p class="lead">Packages do nothing on import, so your bundler can drop everything you don’t call. Adding Flight for one feature doesn’t mean adding an engine.</p>
+        <div class="sizes">
+          <div class="size-row" data-size="scene2d-canvas-text:canvas"><span>Text, Canvas</span><span class="track"><span class="fill" style="width: 30%"></span></span><span class="kb">7.9 KB</span></div>
+          <div class="size-row" data-size="scene2d-gl-pipeline-tilemap:webgl"><span>Tilemap, WebGL</span><span class="track"><span class="fill" style="width: 44%"></span></span><span class="kb">11.6 KB</span></div>
+          <div class="size-row" data-size="scene3d-gl-textured-mesh:webgl"><span>3D mesh, WebGL</span><span class="track"><span class="fill" style="width: 68%"></span></span><span class="kb">18.0 KB</span></div>
+          <div class="size-row" data-size="scene3d-wgpu-textured-mesh:webgpu"><span>3D mesh, WebGPU</span><span class="track"><span class="fill" style="width: 100%"></span></span><span class="kb">26.5 KB</span></div>
         </div>
-      </div>
-    </section>
+        <p class="size-note">Complete JavaScript bundle for each feature, minified and gzipped.</p>
+      </section>
 
-    <section aria-labelledby="uses-title">
-      <h2 class="eyebrow" id="uses-title">Made for visual software at any scale</h2>
-      <div class="principles">
-        <div class="principle"><h3>Games &amp; simulations</h3><p>Compose rendering, animation, input, collision, and physics without adopting a monolithic engine.</p></div>
-        <div class="principle"><h3>Interactive products</h3><p>Build data-rich interfaces and visual experiences across DOM, Canvas, WebGL, and WebGPU.</p></div>
-        <div class="principle"><h3>Agent-generated applications</h3><p>Give coding agents explicit, searchable APIs with clear ownership and predictable runtime behavior.</p></div>
-        <div class="principle"><h3>Cross-language systems</h3><p>Share the same API design across TypeScript, Rust, and Haxe through deterministic generation.</p></div>
-      </div>
-    </section>
-
-    <section aria-label="Capabilities">
-      <h2 class="eyebrow">Feature set</h2>
-
-      <div class="cap-group">
-        <h3 class="cap-heading">Rendering</h3>
-        <div class="grid grid-6">
-          <a class="cap" href="/examples/shapes/canvas/">Shapes</a>
-          <a class="cap" href="/examples/bitmap/canvas/">Bitmaps</a>
-          <a class="cap" href="/examples/text/canvas/">Text</a>
-          <a class="cap" href="/examples/tilemap/canvas/">Tilemaps</a>
-          <a class="cap" href="/examples/particles/webgl/">Particles</a>
-          <a class="cap" href="/examples/spritesheet/canvas/">Spritesheets</a>
+      <section aria-labelledby="reasons-title">
+        <h2 id="reasons-title">Code you can follow</h2>
+        <div class="reasons">
+          <div><h3>You call every step</h3><p>Updating, simulating, and drawing are functions you call, in the order you choose.</p></div>
+          <div><h3>Your data stays plain</h3><p>Scenes, bodies, and materials are ordinary data you can inspect, with functions that work on them.</p></div>
+          <div><h3>Names say what they do</h3><p>Each function names the type it works on, so you or your coding agent can find it with a search.</p></div>
         </div>
-      </div>
+      </section>
 
-      <div class="cap-group">
-        <h3 class="cap-heading">3D</h3>
-        <div class="grid grid-6">
-          <a class="cap" href="/examples/scene3d/webgl/">Meshes</a>
-          <span class="cap" data-no-example>PBR Materials</span>
-          <span class="cap" data-no-example>Lighting</span>
-          <span class="cap" data-no-example>Cameras</span>
-          <span class="cap" data-no-example>Skeletal</span>
-          <span class="cap" data-no-example>Ray Picking</span>
-        </div>
-      </div>
-
-      <div class="cap-group">
-        <h3 class="cap-heading">Animation</h3>
-        <div class="grid grid-6">
-          <a class="cap" href="/examples/tween/canvas/">Tweens</a>
-          <span class="cap" data-no-example>Springs</span>
-          <a class="cap" href="/examples/movieclip/canvas/">Timelines</a>
-          <span class="cap" data-no-example>State Machines</span>
-          <span class="cap" data-no-example>Blend Trees</span>
-          <span class="cap" data-no-example>Easing</span>
-        </div>
-      </div>
-
-      <div class="cap-group">
-        <h3 class="cap-heading">Physics &amp; Collision</h3>
-        <div class="grid grid-4">
-          <span class="cap" data-no-example>Rigid Bodies</span>
-          <span class="cap" data-no-example>Joints</span>
-          <span class="cap" data-no-example>Collision</span>
-          <span class="cap" data-no-example>Spatial Index</span>
-        </div>
-      </div>
-
-      <div class="cap-group">
-        <h3 class="cap-heading">Effects</h3>
-        <div class="grid grid-4">
-          <a class="cap" href="/examples/effects/webgl/">Filters</a>
-          <a class="cap" href="/examples/adjustments/webgl/">Blend Modes</a>
-          <a class="cap" href="/examples/effects/webgl/">Masks</a>
-          <span class="cap" data-no-example>Post-Processing</span>
-        </div>
-      </div>
-
-      <div class="cap-group">
-        <h3 class="cap-heading">Platform</h3>
-        <div class="grid grid-6">
-          <a class="cap" href="/examples/sound/canvas/">Audio</a>
-          <a class="cap" href="/examples/video/canvas/">Video</a>
-          <span class="cap" data-no-example>Input</span>
-          <span class="cap" data-no-example>Multi-Window</span>
-          <span class="cap" data-no-example>Sensors</span>
-          <span class="cap" data-no-example>Networking</span>
-        </div>
-      </div>
-    </section>
-
-      <section class="panel final-cta" aria-labelledby="final-cta-title">
-        <h2 id="final-cta-title">Build with Flight</h2>
-        <p>Start with a focused example, install the complete SDK, or inspect the source.</p>
-        <nav class="actions" aria-label="Build with Flight">
-          <a class="button primary" href="/examples/">Browse API examples</a>
-          <a class="button" href="https://www.npmjs.com/package/@flighthq/sdk">View on npm</a>
-          <a class="button" href="https://github.com/flighthq/flight">GitHub</a>
-        </nav>
+      <!-- Both figures are measured at build time from the installed SDK (see vite.config.ts). -->
+      <section aria-labelledby="built-title">
+        <h2 id="built-title">How Flight is built</h2>
+        <p class="lead">Flight is open source under the MIT license, created by Joshua Granick and developed with coding agents. Changes go through automated checks and human review. The TypeScript SDK’s __FLIGHT_PACKAGE_COUNT__ packages ship with __FLIGHT_TEST_COUNT__ unit tests (__FLIGHT_SDK_VERSION__).</p>
+        <p class="after"><a href="https://github.com/flighthq/flight/blob/main/AGENTS.md#license-provenance">Read the code provenance policy</a></p>
       </section>
     </main>
 
     <footer>
-      <code class="install">npm i @flighthq/sdk</code>
-      <p><a href="https://www.npmjs.com/package/@flighthq/sdk">npm</a> · <a href="https://github.com/flighthq/flight">source</a> · <a href="https://github.com/flighthq/flight#readme">getting started</a> · <a href="https://github.com/flighthq/flight/releases">releases</a> · <a href="https://github.com/flighthq/flight/blob/main/LICENSE.md">MIT license</a> · <a href="https://github.com/flighthq/flight/blob/main/AGENTS.md">development rules</a></p>
+      <nav aria-label="Project links">
+        <a href="https://www.npmjs.com/package/@flighthq/sdk">npm</a>
+        <a href="https://crates.io/crates/flight-sdk">crates.io</a>
+        <a href="https://docs.rs/flight-sdk">Rust docs</a>
+        <a href="https://github.com/flighthq/flight">GitHub</a>
+        <a href="https://github.com/flighthq/flight/releases">Releases</a>
+        <a href="https://github.com/flighthq/flight/blob/main/LICENSE.md">MIT license</a>
+      </nav>
     </footer>
 
     <script type="module" src="/src/main.ts"></script>

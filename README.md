@@ -1,6 +1,32 @@
-# flighthq.ai
+# flighthq.dev
 
 Flight website
+
+## Domains
+
+`flighthq.dev` is the primary domain. `flighthq.ai` redirects to it and must stay registered, because
+existing links depend on it. The ports gallery is deployed separately and is still at
+`ports.flighthq.ai`, so the redirect must not match that hostname.
+
+To switch over, in this order:
+
+1. In the `flighthq.dev` Cloudflare zone, add these records as **DNS only** (not proxied), so GitHub can
+   issue the certificate:
+   - `A` records for `@`: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
+   - `CNAME` for `www`: `flighthq.github.io`
+2. In the `flighthq.ai` Cloudflare zone, add a redirect rule. It does nothing until step 4, because the
+   records are not proxied yet:
+   - When: `(http.host in {"flighthq.ai" "www.flighthq.ai"})`
+   - Dynamic redirect to: `concat("https://flighthq.dev", http.request.uri.path)`
+   - Status 301, with **Preserve query string** on
+3. In this repository's **Settings → Pages**, change the custom domain to `flighthq.dev`. This setting is
+   what switches the domain: GitHub ignores the `CNAME` file when a workflow deploys the site.
+   `flighthq.ai` stops working here until step 4. Turn on **Enforce HTTPS** when the certificate is ready.
+4. As soon as `https://flighthq.dev` loads, set every `@` record (`A` and `AAAA`) and the `www` record in
+   the `flighthq.ai` zone to **Proxied**. Leave `ports` alone.
+5. Check that paths survive: `curl -I "https://flighthq.ai/examples/?a=1"` should return a 301 to
+   `https://flighthq.dev/examples/?a=1`, and `https://ports.flighthq.ai` should still load.
+6. Merge and deploy the version of the site that names `flighthq.dev` as canonical.
 
 ## Figures on the landing page
 
@@ -32,12 +58,11 @@ The counter carries its own cases and runs them **during the build**, before it 
 anything — a counter that has quietly started miscounting is the one failure mode that would put a
 confident wrong number on the page. Run them on their own with `npm run check:metrics`.
 
-Bundle sizes come from `src/size.baseline.json`, committed from a real gzip measurement.
+Bundle sizes come from `src/size.baseline.json`, a copy of `tools/size/size.baseline.json` from the
+flight repository at the release tag this site builds against. Refresh it when bumping `@flighthq/sdk`.
 
-**Hand-maintained by design:** the `90%+ test coverage` stat in `index.html`. Coverage cannot be
-derived without executing the suite under instrumentation, which is not something a website build
-should do. It is stated as a floor (`90%+`) rather than a precise figure precisely so that it stays
-true between refreshes — update it when it stops being a floor, not on every release.
+## Code samples
 
-Note which stats carry a version in the blue and which do not: `(v0.3.0)` marks a figure measured from
-the SDK this build resolved. Coverage and the language count carry none, because they are not.
+The samples in `index.html` and `src/hero-demo.ts` are text, so a build does not check them. When bumping
+the SDK, update them to the released API, and compile the Rust sample against the published `flight-sdk`
+crate.

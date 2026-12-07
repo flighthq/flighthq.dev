@@ -1,4 +1,4 @@
-// Assembles the flighthq.ai Pages artifact into dist/:
+// Assembles the flighthq.dev Pages artifact into dist/:
 //
 //   dist/            ← landing page (this repo, base "/")
 //   dist/examples/   ← flight monorepo's prebuilt examples bundle (built at base "/examples/", downloaded)
@@ -8,7 +8,7 @@
 // GitHub release; we download the latest (or pinned version) and unpack into the matching subdirectory.
 //
 // Env:
-//   PAGES_CNAME        custom domain written to dist/CNAME (e.g. flighthq.ai). Unset → no CNAME.
+//   PAGES_CNAME        custom domain written to dist/CNAME (e.g. flighthq.dev). Unset → no CNAME.
 //   EXAMPLES_REPO      owner/name of the examples source repo. Default "flighthq/flight".
 //   EXAMPLES_VERSION   a specific examples tag (e.g. v0.1.0). Unset → latest release.
 //   GH_TOKEN           token for `gh release download` (set in CI; a PAT if the repo is private).

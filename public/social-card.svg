@@ -8,5 +8,6 @@
     <polygon points="22,2 15,22 11,13" fill="#548ee8"/>
   </g>
   <text x="470" y="295" fill="#f4f4f4" font-family="system-ui,sans-serif" font-size="92" font-weight="650" letter-spacing="4">Flight</text>
-  <text x="470" y="365" fill="#9eabbc" font-family="system-ui,sans-serif" font-size="30">A TypeScript SDK built for—and by—AI agents</text>
+  <text x="470" y="365" fill="#9eabbc" font-family="system-ui,sans-serif" font-size="30">Interactive graphics and apps,</text>
+  <text x="470" y="405" fill="#9eabbc" font-family="system-ui,sans-serif" font-size="30">in TypeScript and Rust</text>
 </svg>

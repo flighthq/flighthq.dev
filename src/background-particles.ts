@@ -1,16 +1,22 @@
+import { createWebImageResourceFromCanvas } from '@flighthq/host-web';
+import { webHostGl } from '@flighthq/host-web/contract';
 import {
   addTextureAtlasRegion,
+  beginGlRenderPass,
   BlendMode,
   buildParticleCurve,
-  createGlCanvasElement,
   createGlRenderState,
+  createGlScreenRenderTarget,
+  createGlSurfaceFromNativeHandle,
   createParticleEmitter2D,
   createParticleEmitterConfig,
   createParticleEmitterState,
   createRandomSource,
-  createTextureAtlasFromCanvas,
-  defaultGlParticleEmitter2DRenderer,
+  createTexture,
+  createTextureAtlas,
   enableGlBlendModeSupport,
+  endGlRenderPass,
+  glParticleEmitter2DRenderer,
   invalidateNodeAppearance,
   invalidateNodeLocalTransform,
   ParticleEmitter2DKind,
@@ -18,8 +24,7 @@ import {
   prewarmParticleEmitter2D,
   registerGlImageTextureResolver,
   registerGlStandardMaterial,
-  registerRenderer,
-  renderGlBackground,
+  registerNodeRenderer,
   renderGlScene2D,
   updateParticleEmitter2D,
 } from '@flighthq/sdk';
@@ -44,7 +49,8 @@ import {
 // the capture harness also pins the clock and halts the loop on a fixed frame, but a self-contained
 // seed keeps the simulation immune to any other code touching Math.random.
 
-const BACKGROUND = 0x0e0e0eff;
+// The page background (#0e0e0e), as the colour each pass clears to.
+const SCREEN_CLEAR = { color: [0x0e / 0xff, 0x0e / 0xff, 0x0e / 0xff, 1] } as const;
 const PARTICLE_SEED = 0x5eed1e;
 
 export function startParticleBackground(): void {
@@ -53,7 +59,11 @@ export function startParticleBackground(): void {
   const height = window.innerHeight;
   const scale = pixelRatio;
 
-  const canvas = createGlCanvasElement(width, height, pixelRatio);
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.ceil(width * pixelRatio);
+  canvas.height = Math.ceil(height * pixelRatio);
+  const surface = createGlSurfaceFromNativeHandle(webHostGl, canvas, { contextAttributes: { alpha: false } });
+  if (surface === null) throw new Error('WebGL 2 is unavailable');
   canvas.style.position = 'fixed';
   canvas.style.inset = '0';
   canvas.style.width = '100%';
@@ -62,11 +72,12 @@ export function startParticleBackground(): void {
   canvas.style.pointerEvents = 'none';
   document.body.prepend(canvas);
 
-  const state = createGlRenderState(canvas, {
-    backgroundColor: BACKGROUND,
+  const state = createGlRenderState(surface.context, {
+    pixelRatio,
     sceneGraphSyncPolicy: 'requiresInvalidation',
   });
-  registerRenderer(state, ParticleEmitter2DKind, defaultGlParticleEmitter2DRenderer);
+  const screen = createGlScreenRenderTarget(state.gl);
+  registerNodeRenderer(state, ParticleEmitter2DKind, glParticleEmitter2DRenderer);
   registerGlStandardMaterial(state);
   // Texture resolution is opt-in per source kind: without a resolver for the kind a texture carries,
   // resolveGlTexture returns null and the particle renderer returns before it draws — a silent no-op
@@ -96,7 +107,9 @@ export function startParticleBackground(): void {
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, CELL, CELL);
 
-  const atlas = createTextureAtlasFromCanvas(moteCanvas);
+  const atlas = createTextureAtlas({
+    texture: createTexture({ dimension: '2d', source: createWebImageResourceFromCanvas(moteCanvas) }),
+  });
   addTextureAtlasRegion(atlas, 0, 0, CELL, CELL);
 
   // World-space particles are rendered directly in physical pixels and ignore the emitter node's
@@ -193,8 +206,9 @@ export function startParticleBackground(): void {
     }
 
     if (prepareScene2DRender(state, emitter)) {
-      renderGlBackground(state);
-      renderGlScene2D(state, emitter);
+      const pass = beginGlRenderPass(state, screen, SCREEN_CLEAR);
+      renderGlScene2D(pass, emitter);
+      endGlRenderPass(pass);
     }
     requestAnimationFrame(frame);
   }

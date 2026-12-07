@@ -30,7 +30,7 @@ jobs:
       - name: Assemble site (landing + examples bundle)
         run: npm run assemble
         env:
-          PAGES_CNAME: flighthq.ai
+          PAGES_CNAME: flighthq.dev
           # EXAMPLES_REPO defaults to flighthq/flight; override if needed.
           # EXAMPLES_VERSION: v0.3.0   # pin a specific release; omit for latest.
           # If the repo is private, create a PAT with repo read scope and add it as a secret:
