@@ -7,7 +7,6 @@
     "dev": "vite",
     "build": "vite build",
     "assemble": "tsx scripts/assemble.ts",
-    "check:metrics": "tsx scripts/check-metrics.ts",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },

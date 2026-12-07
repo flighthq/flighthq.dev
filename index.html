@@ -201,6 +201,22 @@
         font-size: 14px;
       }
 
+      /* ── Showcase ── */
+      .showcase-image { display: block; margin-top: 28px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+      .showcase-image:hover { border-color: var(--link); }
+      .showcase-image img { display: block; width: 100%; height: auto; }
+      .showcase-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: 20px; }
+      .showcase-links .actions { justify-content: flex-start; margin-top: 0; }
+      .credit { color: var(--muted); font-size: 13px; }
+      .credit a { color: inherit; text-decoration: underline; }
+
+      /* ── What's included ── */
+      .included { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px 32px; margin-top: 28px; }
+      .included h3 { margin-bottom: 4px; color: var(--heading); font-size: 16px; }
+      .included p { font-size: 15px; }
+
+      .closing { text-align: center; }
+
       /* ── TypeScript and Rust ── */
       .languages { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 28px; }
       .language { min-width: 0; padding: 18px 20px; }
@@ -216,11 +232,6 @@
       .kb { color: #dbe8fb; text-align: right; font-variant-numeric: tabular-nums; }
       .size-note { margin-top: 16px; color: var(--muted); font-size: 14px; }
 
-      /* ── Reasons ── */
-      .reasons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 28px; }
-      .reasons h3 { margin-bottom: 6px; color: var(--heading); font-size: 16px; }
-      .reasons p { font-size: 15px; }
-
       footer { margin-top: 112px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 14px; }
       footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; }
       footer a { color: var(--muted); }
@@ -231,8 +242,8 @@
         h2 { font-size: 24px; }
         section { margin-top: 80px; }
         .demo { margin-top: 56px; }
-        .installs, .languages, .reasons { grid-template-columns: minmax(0, 1fr); }
-        .reasons { gap: 24px; }
+        .installs, .languages, .included { grid-template-columns: minmax(0, 1fr); }
+        .included { gap: 20px; }
         .demo-grid { grid-template-columns: minmax(0, 1fr); }
         /* The picture first on a phone: it is what the tabs visibly change. */
         .demo-stage { order: -1; min-height: 222px; border-bottom: 1px solid var(--line); }
@@ -296,12 +307,40 @@
             <span class="demo-stat" id="demo-stat"></span>
           </div>
         </div>
-        <p class="demo-note">Running live in your browser. For full games and 3D scenes, see the <a href="https://ports.flighthq.ai">ports gallery</a>.</p>
+        <p class="demo-note">Running live in your browser with the code shown.</p>
+      </section>
+
+      <section aria-labelledby="showcase-title">
+        <h2 id="showcase-title">One game, two languages</h2>
+        <p class="lead">Horse Stacker is a complete 3D physics game, built in TypeScript for the browser and in Rust for the desktop.</p>
+        <a class="showcase-image" href="https://flighthq.github.io/example-horsestacker/">
+          <img src="/horse-stacker.jpg" width="1600" height="900" loading="lazy" alt="Play Horse Stacker: a tall stack of hay bales, horses, a cow, and a hen in front of a red barn" />
+        </a>
+        <div class="showcase-links">
+          <nav class="actions" aria-label="Horse Stacker">
+            <a class="button primary" href="https://flighthq.github.io/example-horsestacker/">Play in your browser</a>
+            <a class="button" href="https://github.com/flighthq/example-horsestacker">Read the source</a>
+          </nav>
+          <p class="credit">Models by <a href="https://sketchfab.com/Edwin3D">EdwinRC</a> and <a href="https://sketchfab.com/SleepyPineapple">SleepyPineapple</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+        </div>
+      </section>
+
+      <section aria-labelledby="included-title">
+        <h2 id="included-title">What’s included</h2>
+        <div class="included">
+          <div><h3>2D graphics</h3><p>Shapes, text, sprites, tilemaps, particles, and effects.</p></div>
+          <div><h3>3D graphics</h3><p>Meshes, physically based materials, lighting, cameras, and skeletal animation.</p></div>
+          <div><h3>Animation</h3><p>Tweens, springs, timelines, and state machines.</p></div>
+          <div><h3>Physics</h3><p>2D and 3D rigid bodies, collision, and spatial queries.</p></div>
+          <div><h3>File formats</h3><p>Bring in glTF, SVG, Lottie, Rive, Spine, and SWF content.</p></div>
+          <div><h3>Apps and devices</h3><p>Windows, input, audio, video, files, menus, and notifications.</p></div>
+        </div>
+        <p class="after">Coming from OpenFL, Starling, or Away3D? <a href="https://ports.flighthq.ai">See their examples running on Flight</a>.</p>
       </section>
 
       <section aria-labelledby="languages-title">
         <h2 id="languages-title">The same API in both languages</h2>
-        <p class="lead">Functions, types, and packages share their names across TypeScript and Rust, so what you learn in one carries over to the other.</p>
+        <p class="lead">Functions, types, and packages share their names across TypeScript and Rust, so what you learn in one carries over to the other. The names are explicit and searchable, for you and your coding agent.</p>
         <!-- The Rust snippet is compiled against the published flight-sdk crate before it is changed here;
              keep the two in step with each other and with the released API. -->
         <div class="languages">
@@ -329,7 +368,7 @@
 <span class="fn">add_node_child</span>(&amp;root, &amp;dot);</pre>
           </div>
         </div>
-        <p class="after">In the browser, TypeScript renders with Canvas, DOM, WebGL, or WebGPU. Rust renders natively with OpenGL or wgpu, in a winit or SDL window.</p>
+        <p class="after">In the browser, TypeScript renders with Canvas, DOM, WebGL, or WebGPU. Rust renders natively with OpenGL or wgpu.</p>
       </section>
 
       <!-- KB labels and bar widths are filled by src/size-figures.ts from src/size.baseline.json, via each
@@ -346,20 +385,12 @@
         <p class="size-note">Complete JavaScript bundle for each feature, minified and gzipped.</p>
       </section>
 
-      <section aria-labelledby="reasons-title">
-        <h2 id="reasons-title">Code you can follow</h2>
-        <div class="reasons">
-          <div><h3>You call every step</h3><p>Updating, simulating, and drawing are functions you call, in the order you choose.</p></div>
-          <div><h3>Your data stays plain</h3><p>Scenes, bodies, and materials are ordinary data you can inspect, with functions that work on them.</p></div>
-          <div><h3>Names say what they do</h3><p>Each function names the type it works on, so you or your coding agent can find it with a search.</p></div>
-        </div>
-      </section>
-
-      <!-- Both figures are measured at build time from the installed SDK (see vite.config.ts). -->
-      <section aria-labelledby="built-title">
-        <h2 id="built-title">How Flight is built</h2>
-        <p class="lead">Flight is open source under the MIT license, created by Joshua Granick and developed with coding agents. Changes go through automated checks and human review. The TypeScript SDK’s __FLIGHT_PACKAGE_COUNT__ packages ship with __FLIGHT_TEST_COUNT__ unit tests (__FLIGHT_SDK_VERSION__).</p>
-        <p class="after"><a href="https://github.com/flighthq/flight/blob/main/AGENTS.md#license-provenance">Read the code provenance policy</a></p>
+      <section class="closing" aria-labelledby="closing-title">
+        <h2 id="closing-title">Start building</h2>
+        <nav class="actions" aria-label="Start building">
+          <a class="button primary" href="https://github.com/flighthq/flight#getting-started">Get started</a>
+          <a class="button" href="/examples/">Browse examples</a>
+        </nav>
       </section>
     </main>
 
